@@ -1,5 +1,5 @@
 import { defaultPaginationSettings } from '../../middlewares/validation/pagination-validation.middleware';
-import { defaultPaginationSettingsType } from '../../types/pagination/default-pagination-settings.type';
+import { DefaultPaginationSettingsType } from '../../types/pagination/default-pagination-settings.type';
 
 /*Функция "applyDefaultPaginationSettings()" на основе объекта с query-параметрами, прошедшими обработку через функцию
 "matchedData()", создает новый объект, который соответствует типу "defaultPaginationSettings". То есть эта функция
@@ -7,13 +7,13 @@ import { defaultPaginationSettingsType } from '../../types/pagination/default-pa
 
 Касательно TS:
 1. "<P = string>": можно указать дженерик-параметр, если не указывать, то он будет равен string.
-2. "query: Partial<defaultPaginationSettingsType<P>>": параметр "query" может быть содержать поля типа
-"defaultPaginationSettingsType", а может быть вообще пустым объектом.
-3. ": defaultPaginationSettingsType<P>": на выходе функция возвращает полный объект типа
-"defaultPaginationSettingsType".*/
+2. "query: Partial<DefaultPaginationSettingsType<P>>": параметр "query" может быть содержать поля типа
+"DefaultPaginationSettingsType", а может быть вообще пустым объектом.
+3. ": DefaultPaginationSettingsType<P>": на выходе функция возвращает полный объект типа
+"DefaultPaginationSettingsType".*/
 export const applyDefaultPaginationSettings = <P = string>(
-  query: Partial<defaultPaginationSettingsType<P>>
-): defaultPaginationSettingsType<P> => {
+  query: Partial<DefaultPaginationSettingsType<P>>
+): DefaultPaginationSettingsType<P> => {
   return {
     ...defaultPaginationSettings,
     ...query,

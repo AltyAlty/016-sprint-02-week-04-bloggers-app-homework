@@ -11,22 +11,45 @@ import { emailExamples } from '../email/email-examples';
 import { EmailConfirmationType } from '../../users/application/types/user.type';
 import { add } from 'date-fns/add';
 import { SETTINGS } from '../../core/settings/settings';
+import { authRepository } from '../repositories/auth.repository';
 
 /*Сервис "authService" для работы с аутентификацией.*/
 export const authService = {
   /*Метод "loginUser()" для аутентификации пользователя по логину/email и паролю.*/
-  async loginUser(loginOrEmail: string, password: string): Promise<Result<{ accessToken: string } | null>> {
+  async loginUser(
+    loginOrEmail: string,
+    password: string
+  ): Promise<Result<{ accessToken: string; refreshToken: string } | null>> {
     /*Просим сервис "authService" проверить подлинность логина/email и пароля пользователя.*/
     const checkedUserCredentialsResult = await this.checkUserCredentials(loginOrEmail, password);
     /*Если проверка не прошла успешно, то возвращаем ResultObject с информацией об этом.*/
     if (checkedUserCredentialsResult.status !== ResultStatuses.Ok) return checkedUserCredentialsResult as Result;
-    /*Если проверка прошла успешно, то просим адаптер "jwtAdapter" создать AT.*/
-    const accessToken: string = await jwtAdapter.createToken(checkedUserCredentialsResult.data!.id);
 
-    /*Возвращаем ResultObject с AT.*/
+    /*Если проверка прошла успешно, то просим адаптер "jwtAdapter" создать AT.*/
+    const accessToken: string = await jwtAdapter.createToken(
+      checkedUserCredentialsResult.data!.id,
+      SETTINGS.AT_SECRET!,
+      SETTINGS.AT_TIME!
+    );
+
+    /*Просим адаптер "jwtAdapter" создать RT.*/
+    const refreshToken: string = await jwtAdapter.createToken(
+      checkedUserCredentialsResult.data!.id,
+      SETTINGS.RT_SECRET!,
+      SETTINGS.RT_TIME!
+    );
+
+    /*Просим репозиторий "authRepository" добавить RT в БД.*/
+    await authRepository.createRefreshToken({
+      token: refreshToken,
+      expirationDate: add(new Date(), SETTINGS.RT_TIME_DATE_FNS as { seconds: number }),
+      blacklisted: false,
+    });
+
+    /*Возвращаем ResultObject с AT и RT.*/
     return {
       status: ResultStatuses.Ok,
-      data: { accessToken },
+      data: { accessToken, refreshToken },
       extensions: [],
     };
   },
@@ -151,6 +174,46 @@ export const authService = {
     if (confirmResult.status !== ResultStatuses.NoContent) return confirmResult;
 
     /*Если подтвердить регистрацию пользователя удалось, то возвращаем ResultObject с информацией об этом.*/
+    return {
+      status: ResultStatuses.NoContent,
+      data: {},
+      extensions: [],
+    };
+  },
+
+  /*Метод "createRefreshToken()" для перевыпуска пары AT/RT.*/
+  async createAccessAndRefreshTokens(
+    currentRefreshToken: string,
+    userId: string
+  ): Promise<Result<{ accessToken: string; refreshToken: string }>> {
+    /*Просим репозиторий "authRepository" добавить текущий RT черный список в БД.*/
+    await authRepository.blacklistRT(currentRefreshToken);
+    /*Просим адаптер "jwtAdapter" создать AT.*/
+    const accessToken: string = await jwtAdapter.createToken(userId, SETTINGS.AT_SECRET!, SETTINGS.AT_TIME!);
+    /*Просим адаптер "jwtAdapter" создать RT.*/
+    const refreshToken: string = await jwtAdapter.createToken(userId, SETTINGS.RT_SECRET!, SETTINGS.RT_TIME!);
+
+    /*Просим репозиторий "authRepository" добавить RT в БД.*/
+    await authRepository.createRefreshToken({
+      token: refreshToken,
+      expirationDate: add(new Date(), SETTINGS.RT_TIME_DATE_FNS as { seconds: number }),
+      blacklisted: false,
+    });
+
+    /*Возвращаем ResultObject с AT и RT.*/
+    return {
+      status: ResultStatuses.Ok,
+      data: { accessToken, refreshToken },
+      extensions: [],
+    };
+  },
+
+  /*Метод "revokeRefreshToken()" для отзыва RT.*/
+  async revokeRefreshToken(refreshToken: string): Promise<Result<{}>> {
+    /*Просим репозиторий "authRepository" добавить текущий RT черный список в БД.*/
+    await authRepository.blacklistRT(refreshToken);
+
+    /*Возвращаем ResultObject с информацией об отзыве RT.*/
     return {
       status: ResultStatuses.NoContent,
       data: {},

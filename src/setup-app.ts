@@ -8,11 +8,14 @@ import { testingRouter } from './testing/routes/testing.router';
 import { usersRouter } from './users/routes/users.router';
 import { authRouter } from './auth/routes/auth.router';
 import { commentsRouter } from './comments/routes/comments.router';
+import cookieParser from 'cookie-parser';
 
 /*Функция "setupApp()" для конфигурирования экземпляров приложения Express.*/
 export const setupApp = async (app: Express) => {
   /*Подключаем middleware для парсинга JSON в теле запроса.*/
   app.use(express.json());
+  /*Подключаем middleware для работы с cookies.*/
+  app.use(cookieParser());
   /*GET-запрос по получению главной страницы.*/
   app.get('/', (req: Request, res: Response) => res.status(HttpStatuses.Ok_200).send('Hello World!'));
   /*Подключаем роутеры.*/

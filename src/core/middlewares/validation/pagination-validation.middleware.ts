@@ -1,10 +1,10 @@
 import { query } from 'express-validator';
 import { SortDirection } from '../../types/pagination/sort-direction';
-import { defaultPaginationSettingsType } from '../../types/pagination/default-pagination-settings.type';
+import { DefaultPaginationSettingsType } from '../../types/pagination/default-pagination-settings.type';
 import { SETTINGS } from '../../settings/settings';
 
 /*Объект с дефолтными настройками для пагинации.*/
-export const defaultPaginationSettings: defaultPaginationSettingsType<string> = {
+export const defaultPaginationSettings: DefaultPaginationSettingsType<string> = {
   /*Дефолтный номер начальной страницы при пагинации.*/
   pageNumber: SETTINGS.DEFAULT_PAGINATION_PAGE_NUMBER,
   /*Дефолтный размер одной страницы при пагинации.*/

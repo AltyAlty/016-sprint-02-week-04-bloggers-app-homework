@@ -38,6 +38,8 @@ export const SETTINGS = {
   REGISTER_USER_PATH: '/registration',
   CONFIRM_USER_BY_CODE_PATH: '/registration-confirmation',
   RESEND_CONFIRMATION_EMAIL_PATH: '/registration-email-resending',
+  REFRESH_TOKEN_PATH: '/refresh-token',
+  LOGOUT_PATH: '/logout',
 
   TESTING_PATH: '/api/testing',
   CLEAR_DB_PATH: '/all-data',
@@ -49,6 +51,7 @@ export const SETTINGS = {
   POSTS_COLLECTION_NAME: 'posts',
   COMMENTS_COLLECTION_NAME: 'comments',
   USERS_COLLECTION_NAME: 'users',
+  REFRESH_TOKENS_COLLECTION_NAME: 'refresh_tokens',
 
   DEFAULT_PAGINATION_PAGE_NUMBER: 1,
   DEFAULT_PAGINATION_PAGE_SIZE: 10,
@@ -58,9 +61,11 @@ export const SETTINGS = {
   BASIC_AUTH_ADMIN_USERNAME: process.env.BASIC_AUTH_ADMIN_USERNAME,
   BASIC_AUTH_ADMIN_PASSWORD: process.env.BASIC_AUTH_ADMIN_PASSWORD,
 
-  AC_SECRET: process.env.AC_SECRET,
-  AC_TIME: process.env.AC_TIME,
+  AT_SECRET: process.env.AT_SECRET,
+  AT_TIME: process.env.AT_TIME,
   RT_SECRET: process.env.RT_SECRET,
+  RT_TIME: process.env.RT_TIME,
+  RT_TIME_DATE_FNS: { seconds: Number(process.env.RT_TIME_DATE_FNS) },
 
   EMAIL: process.env.EMAIL,
   EMAIL_PASS: process.env.EMAIL_PASS,

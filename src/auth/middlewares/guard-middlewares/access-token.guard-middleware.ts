@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import { jwtAdapter } from '../../adapters/jwt.adapter';
 import { IdType } from '../../../core/types/id.type';
 import { HttpStatuses } from '../../../core/types/http-statuses';
+import { SETTINGS } from '../../../core/settings/settings';
 
 /*Middleware "accessTokenGuardMiddleware" отвечает за проверку AT в запросах.*/
 export const accessTokenGuardMiddleware = async (req: Request, res: Response, next: NextFunction) => {
@@ -12,7 +13,7 @@ export const accessTokenGuardMiddleware = async (req: Request, res: Response, ne
   /*Если тип авторизации не "Bearer", то сообщаем об отказе в аутентификации клиенту.*/
   if (authType !== 'Bearer') return res.sendStatus(HttpStatuses.Unauthorized_401);
   /*Если тип авторизации "Bearer", то просим адаптер "jwtAdapter" верифицировать токен.*/
-  const payload: { userId: string } | null = await jwtAdapter.verifyToken(token);
+  const payload: { userId: string } | null = await jwtAdapter.verifyToken(token, SETTINGS.AT_SECRET!);
 
   /*Если верификация токена прошла успешно, то извлекаем ID пользователя и прикрепляем его к запросу. После чего
   разрешаем дальнейшее выполнение запроса при помощи функции "next()".*/

@@ -4,6 +4,7 @@ import { BlogType } from '../../blogs/application/types/blog.type';
 import { PostType } from '../../posts/application/types/post.type';
 import { UserType } from '../../users/application/types/user.type';
 import { CommentType } from '../../comments/application/types/comment.type';
+import { RefreshTokenType } from '../../auth/application/types/refresh-token.type';
 
 /*Объект для работы с MongoDB.*/
 export const db = {
@@ -18,6 +19,7 @@ export const db = {
   postsCollection: {} as Collection<PostType>,
   commentsCollection: {} as Collection<CommentType>,
   usersCollection: {} as Collection<UserType>,
+  refreshTokensCollection: {} as Collection<RefreshTokenType>,
 
   /*Метод "runDB()" для подключения к серверу MongoDB.*/
   async runDb(url: string, dbName: string) {
@@ -31,6 +33,7 @@ export const db = {
       this.postsCollection = this.db.collection<PostType>(SETTINGS.POSTS_COLLECTION_NAME);
       this.commentsCollection = this.db.collection<CommentType>(SETTINGS.COMMENTS_COLLECTION_NAME);
       this.usersCollection = this.db.collection<UserType>(SETTINGS.USERS_COLLECTION_NAME);
+      this.refreshTokensCollection = this.db.collection<RefreshTokenType>(SETTINGS.REFRESH_TOKENS_COLLECTION_NAME);
       /*Присоединяем клиента для MongoDB к серверу и проверяем соединение.*/
       await this.client.connect();
       await this.db.command({ ping: 1 });

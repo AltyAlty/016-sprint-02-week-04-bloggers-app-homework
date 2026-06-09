@@ -1,11 +1,11 @@
 import { Request } from 'express';
 import { matchedData } from 'express-validator';
 import { applyDefaultPaginationSettings } from './apply-default-pagination-settings';
-import { defaultPaginationSettingsType } from '../../types/pagination/default-pagination-settings.type';
+import { DefaultPaginationSettingsType } from '../../types/pagination/default-pagination-settings.type';
 
 /*Функция "getSanitizedQueryInputWithDefaultPaginationSettings()" извлекает и санитизирует query-параметры при помощи
 функции "matchedData()" из библиотеки express-validator, после чего применяет к ним дефолтные настройки пагинации,
-возвращая полностью заполненный объект типа "defaultPaginationSettingsType<P>".
+возвращая полностью заполненный объект типа "DefaultPaginationSettingsType<P>".
 
 Касательно ТС:
 1. Дженерик T уточняет изначальные query-параметры.
@@ -15,7 +15,7 @@ import { defaultPaginationSettingsType } from '../../types/pagination/default-pa
 параметр "req", как "Request" с указанием, что query-параметры могут быть любого типа.*/
 export const getSanitizedQueryInputWithDefaultPaginationSettings = <T extends object, P = string>(
   req: Request<{}, {}, {}, T>
-): defaultPaginationSettingsType<P> => {
+): DefaultPaginationSettingsType<P> => {
   /*Функция "matchedData()" берет из объекта "req" только те поля, которые ранее прошли через валидаторы/санитайзеры на
   основе библиотеки express-validator.*/
   const sanitizedQueryInput = matchedData<T>(req, {

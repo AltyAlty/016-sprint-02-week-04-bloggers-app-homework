@@ -32,7 +32,7 @@ export const getAuthDataByTokenHandler = async (
     return res.status(userResultHttpStatus).send({
       login: userResult.data!.userOutput.login,
       email: userResult.data!.userOutput.email,
-      createdAt: userResult.data!.userOutput.createdAt,
+      userId: userResult.data!.userOutput.id,
     });
   } catch (error: unknown) {
     /*Если была перехвачена ошибка, то обрабатываем ее.*/

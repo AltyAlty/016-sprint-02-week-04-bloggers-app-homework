@@ -13,6 +13,9 @@ import { registerUserHandler } from './handlers/register-user.handler';
 import { confirmUserByCodeHandler } from './handlers/confirm-user-by-code.handler';
 import { resendConfirmationEmailHandler } from './handlers/resend-confirmation-email.handler';
 import { SETTINGS } from '../../core/settings/settings';
+import { refreshTokenGuardMiddleware } from '../middlewares/guard-middlewares/refresh-token.guard-middleware';
+import { refreshAccessAndRefreshTokensHandler } from './handlers/refresh-access-and-refresh-tokens.handler';
+import { revokeRefreshTokenHandler } from './handlers/revoke-refresh-token';
 
 /*Роутер из Express для работы с аутентификацией и авторизацией.*/
 export const authRouter: Router = Router({});
@@ -42,4 +45,13 @@ authRouter
     registrationEmailResendingValidation,
     inputValidationResultMiddleware,
     resendConfirmationEmailHandler
-  );
+  )
+  /*006. POST-запрос по получению новой пары AT/RT.*/
+  .post(
+    SETTINGS.REFRESH_TOKEN_PATH,
+    refreshTokenGuardMiddleware,
+    inputValidationResultMiddleware,
+    refreshAccessAndRefreshTokensHandler
+  )
+  /*007. POST-запрос по отзыву RT.*/
+  .post(SETTINGS.LOGOUT_PATH, refreshTokenGuardMiddleware, inputValidationResultMiddleware, revokeRefreshTokenHandler);

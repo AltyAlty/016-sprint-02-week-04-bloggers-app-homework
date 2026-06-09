@@ -9,6 +9,7 @@ import { LoginDataInputDTO } from '../../../src/auth/routes/input-dto/login-data
 import { UserOutputDTO } from '../../../src/users/routes/output-dto/user.output-dto';
 import { getAuthDataByAccessToken } from '../../utils/auth/get-auth-data-by-access-token';
 import { MeOutputDTO } from '../../../src/auth/routes/output-dto/me.output-dto';
+import { SETTINGS } from '../../../src/core/settings/settings';
 
 describe('Auth API', () => {
   // const app = doBeforeTests();
@@ -26,8 +27,16 @@ describe('Auth API', () => {
 
     const accessToken_01: string = await loginUser(app, loginUserData_01);
     const accessToken_02: string = await loginUser(app, loginUserData_02);
-    const decodedToken_01: { userId: string } | null = await jwtAdapter.verifyToken(accessToken_01);
-    const decodedToken_02: { userId: string } | null = await jwtAdapter.verifyToken(accessToken_02);
+
+    const decodedToken_01: { userId: string } | null = await jwtAdapter.verifyToken(
+      accessToken_01,
+      SETTINGS.AT_SECRET!
+    );
+
+    const decodedToken_02: { userId: string } | null = await jwtAdapter.verifyToken(
+      accessToken_02,
+      SETTINGS.AT_SECRET!
+    );
 
     expect(typeof accessToken_01).toBe('string');
     expect(typeof accessToken_02).toBe('string');
@@ -53,7 +62,7 @@ describe('Auth API', () => {
     expect(authCreatedUserData).toEqual({
       login: createUserLogin,
       email: createUserEmail,
-      createdAt: createdUser.createdAt,
+      userId: createdUser.id,
     });
   });
 });

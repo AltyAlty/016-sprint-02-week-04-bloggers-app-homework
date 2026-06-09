@@ -10,6 +10,7 @@ import { UserOutputDTO } from '../../../src/users/routes/output-dto/user.output-
 import { LoginDataInputDTO } from '../../../src/auth/routes/input-dto/login-data.input-dto';
 import { MeOutputDTO } from '../../../src/auth/routes/output-dto/me.output-dto';
 import { getAuthDataByAccessToken } from '../../utils/auth/get-auth-data-by-access-token';
+import { SETTINGS } from '../../../src/core/settings/settings';
 
 describe('Auth API validation', () => {
   // const app = doBeforeTests();
@@ -51,8 +52,15 @@ describe('Auth API validation', () => {
       password: correctCreateUserPassword,
     });
 
-    const decodedToken_01: { userId: string } | null = await jwtAdapter.verifyToken(accessToken_01);
-    const decodedToken_02: { userId: string } | null = await jwtAdapter.verifyToken(accessToken_02);
+    const decodedToken_01: { userId: string } | null = await jwtAdapter.verifyToken(
+      accessToken_01,
+      SETTINGS.AT_SECRET!
+    );
+
+    const decodedToken_02: { userId: string } | null = await jwtAdapter.verifyToken(
+      accessToken_02,
+      SETTINGS.AT_SECRET!
+    );
 
     expect(typeof accessToken_01).toBe('string');
     expect(typeof accessToken_02).toBe('string');
@@ -110,10 +118,25 @@ describe('Auth API validation', () => {
       password: createUserPassword_02,
     });
 
-    const decodedToken_01: { userId: string } | null = await jwtAdapter.verifyToken(accessToken_01);
-    const decodedToken_02: { userId: string } | null = await jwtAdapter.verifyToken(accessToken_02);
-    const decodedToken_03: { userId: string } | null = await jwtAdapter.verifyToken(accessToken_03);
-    const decodedToken_04: { userId: string } | null = await jwtAdapter.verifyToken(accessToken_04);
+    const decodedToken_01: { userId: string } | null = await jwtAdapter.verifyToken(
+      accessToken_01,
+      SETTINGS.AT_SECRET!
+    );
+
+    const decodedToken_02: { userId: string } | null = await jwtAdapter.verifyToken(
+      accessToken_02,
+      SETTINGS.AT_SECRET!
+    );
+
+    const decodedToken_03: { userId: string } | null = await jwtAdapter.verifyToken(
+      accessToken_03,
+      SETTINGS.AT_SECRET!
+    );
+
+    const decodedToken_04: { userId: string } | null = await jwtAdapter.verifyToken(
+      accessToken_04,
+      SETTINGS.AT_SECRET!
+    );
 
     expect(typeof accessToken_01).toBe('string');
     expect(typeof accessToken_02).toBe('string');
@@ -164,7 +187,7 @@ describe('Auth API validation', () => {
     expect(authCreatedUserData).toEqual({
       login: createUserLogin,
       email: createUserEmail,
-      createdAt: createdUser.createdAt,
+      userId: createdUser.id,
     });
   });
 });

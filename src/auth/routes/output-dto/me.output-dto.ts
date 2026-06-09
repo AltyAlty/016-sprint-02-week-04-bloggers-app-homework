@@ -2,5 +2,5 @@
 export type MeOutputDTO = {
   login: string;
   email: string;
-  createdAt: Date;
+  userId: string;
 };
