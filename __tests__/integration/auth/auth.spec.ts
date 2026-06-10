@@ -12,12 +12,12 @@ import { usersRepository } from '../../../src/users/repositories/users.repositor
 import { UserDBType } from '../../../src/users/repositories/types/user-db.type';
 import { confirmUserByCode } from '../../utils/auth/confirm-user-by-code';
 import { Result } from '../../../src/core/types/result/result.type';
-import { createMockEmailAdapter } from '../test-doubles/mocks';
+import { createMockEmailAdapter } from '../../test-doubles/mocks';
 import {
   createUsersServiceConfirmByCodeSpy,
   createUsersServiceCreateSpy,
   createUsersServiceUpdateEmailConfirmationByEmailSpy,
-} from '../test-doubles/spies';
+} from '../../test-doubles/spies';
 
 describe('Auth', () => {
   // const app = doBeforeTests();

@@ -1,5 +1,5 @@
-import { usersService } from '../../../src/users/application/users.service';
-import { nodemailerAdapter } from '../../../src/auth/adapters/nodemailer.adapter';
+import { usersService } from '../../src/users/application/users.service';
+import { nodemailerAdapter } from '../../src/auth/adapters/nodemailer.adapter';
 
 /*Шпион для метода "usersService.create()".*/
 export const createUsersServiceCreateSpy = () => jest.spyOn(usersService, 'create');

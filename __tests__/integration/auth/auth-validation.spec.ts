@@ -22,7 +22,7 @@ import {
   createUsersServiceConfirmByCodeSpy,
   createUsersServiceCreateSpy,
   createUsersServiceUpdateEmailConfirmationByEmailSpy,
-} from '../test-doubles/spies';
+} from '../../test-doubles/spies';
 import {
   invalidConfirmationCodes,
   invalidUserEmails,
