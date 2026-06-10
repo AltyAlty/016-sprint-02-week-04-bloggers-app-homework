@@ -1,14 +1,15 @@
 import { body } from 'express-validator';
 
-/*Middleware "contentValidation" проверяет, что поле "content":
-1. Является строкой.
-2. Состоит из не менее 20 и не более 300 символов.*/
 const contentValidation = body('content')
+  .exists()
+  .withMessage('Field "content" is required')
   .isString()
   .withMessage('Field "content" must be a string')
   .trim()
+  .notEmpty()
+  .withMessage('Field "content" must not be empty')
   .isLength({ min: 20, max: 300 })
-  .withMessage('Field "content" is too short or too long');
+  .withMessage('Field "content" must be between 20 and 300 characters');
 
 /*Комбинируем вышеуказанные middlewares в один middleware "commentUpdateInputValidation", чтобы использовать его для
 проверки запросов по изменению комментария.*/

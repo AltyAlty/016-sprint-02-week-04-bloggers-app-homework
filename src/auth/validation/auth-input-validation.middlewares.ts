@@ -2,37 +2,44 @@ import { body } from 'express-validator';
 import { usersRepository } from '../../users/repositories/users.repository';
 import { UserDBType } from '../../users/repositories/types/user-db.type';
 
-/*Middleware "loginOrEmail" проверяет, что поле "login" является строкой.*/
 const loginOrEmailValidation = body('loginOrEmail')
+  .exists()
+  .withMessage('Field "loginOrEmail" is required')
   .isString()
   .withMessage('field "loginOrEmail" must be a string')
   .trim()
-  .isLength({ min: 1 })
-  .withMessage('field "loginOrEmail" is too short');
+  .notEmpty()
+  .withMessage('Field "loginOrEmail" must not be empty');
 
-/*Middleware "passwordValidation" проверяет, что поле "password":
-1. Является строкой.
-2. Состоит из не менее 6 и не более 20 символов.*/
 const passwordValidation = body('password')
+  .exists()
+  .withMessage('Field "password" is required')
   .isString()
   .withMessage('Field "password" must be a string')
   .trim()
+  .notEmpty()
+  .withMessage('Field "password" must not be empty')
   .isLength({ min: 6, max: 20 })
-  .withMessage('Field "password" is too short or too long');
+  .withMessage('Field "password" must be between 6 and 20 characters');
 
 /*Middleware "confirmationCodeValidation" проверяет, что поле "code":
-1. Является строкой.
-2. Соответствует формату UUID.
-3. Относится к пользователю, который ожидает подтверждения почты.
-4. Не относится к пользователю, у которого уже была подтверждена почта.*/
+1. Существует в запросе.
+2. Является строкой.
+3. Не является пустым.
+4. Соответствует формату UUID.
+5. Относится к пользователю, который ожидает подтверждения регистрации.
+6. Не относится к пользователю, у которого уже была подтверждена регистрация.
+7. Не имеет истекший срок действия.*/
 export const confirmationCodeValidation = body('code')
+  .exists()
+  .withMessage('Field "code" is required')
   .isString()
   .withMessage('Field "code" must be a string')
-  .notEmpty()
-  .withMessage('Field "code" is required')
-  .matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
-  .withMessage('Field "code" has wrong format')
   .trim()
+  .notEmpty()
+  .withMessage('Field "code" must not be empty')
+  .matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
+  .withMessage('Field "code" is invalid')
   .custom(async (code: string) => {
     /*Просим репозиторий "usersRepository" найти пользователя по коду подтверждения в БД. Выкидываем ошибки с
     соответствующей информацией:
@@ -42,22 +49,29 @@ export const confirmationCodeValidation = body('code')
     const user: UserDBType | null = await usersRepository.findByConfirmationCode(code);
     if (!user) throw new Error('Field "code" is invalid');
     if (user.emailConfirmation.isConfirmed) throw new Error('Registration has already been confirmed');
-    if (user.emailConfirmation.expirationDate <= new Date()) throw new Error('Confirmation code has expired');
+    if (user.emailConfirmation.expirationDate <= new Date()) throw new Error('Confirmation code is expired');
     return true;
   });
 
 /*Middleware "registrationEmailResendingValidation" проверяет, что поле "email":
-1. Является строкой.
-2. Соответствует формату электронной почты.
-3. Не относится к пользователю, который уже был подтвержден.*/
+1. Существует в запросе.
+2. Является строкой.
+3. Не является пустым.
+4. Соответствует формату электронной почты.
+5. Относится к пользователю, который ожидает подтверждения регистрации.
+6. Не относится к пользователю, у которого уже была подтверждена регистрация.*/
 export const registrationEmailResendingValidation = body('email')
+  .exists()
+  .withMessage('Field "email" is required')
   .isString()
   .withMessage('Field "email" must be a string')
   .trim()
+  .notEmpty()
+  .withMessage('Field "email" must not be empty')
   .matches(/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/)
-  .withMessage('Field "email" has wrong format')
+  .withMessage('Field "email" is invalid')
   .isEmail()
-  .withMessage('Field "email" has wrong format')
+  .withMessage('Field "email" is invalid')
   .custom(async (email: string) => {
     /*Просим репозиторий "usersRepository" найти пользователя по email в БД. Выкидываем ошибки с соответствующей
     информацией:

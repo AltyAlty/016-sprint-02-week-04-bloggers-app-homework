@@ -15,7 +15,7 @@ describe('Auth API', () => {
   // const app = doBeforeTests();
   const app = doBeforeTestsWithMongoMemoryServer();
 
-  it('✅ 001 should authenticate a user when correct body passed; POST /api/auth/login', async () => {
+  it('✅ 001 should authenticate a user when a valid body passed; POST /api/auth/login', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
     const createUserEmail: string = createUserData.email;
@@ -48,7 +48,7 @@ describe('Auth API', () => {
     expect(decodedToken_02!.userId).toBe(createdUserId);
   });
 
-  it('✅ 002 should return user data when correct access token passed; GET /api/auth/login', async () => {
+  it('✅ 002 should return user data when a valid access token passed; GET /api/auth/login', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
     const createUserEmail: string = createUserData.email;

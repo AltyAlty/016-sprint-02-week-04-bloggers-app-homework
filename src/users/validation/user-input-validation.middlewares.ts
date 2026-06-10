@@ -3,16 +3,22 @@ import { usersRepository } from '../repositories/users.repository';
 import { UserDBType } from '../repositories/types/user-db.type';
 
 /*Middleware "loginValidation" проверяет, что поле "login":
-1. Является строкой.
-2. Состоит из не менее 3 и не более 10 символов.
-3. Содержит только буквы, цифры, нижние подчеркивания и тире.
-4. Является уникальным в БД.*/
+1. Существует в запросе.
+2. Является строкой.
+3. Не является пустым.
+4. Состоит из не менее 3 и не более 10 символов.
+5. Содержит только буквы, цифры, нижние подчеркивания и тире.
+6. Является уникальным в БД.*/
 const loginValidation = body('login')
+  .exists()
+  .withMessage('Field "login" is required')
   .isString()
   .withMessage('Field "login" must be a string')
   .trim()
+  .notEmpty()
+  .withMessage('Field "login" must not be empty')
   .isLength({ min: 3, max: 10 })
-  .withMessage('Field "login" is too short or too long')
+  .withMessage('Field "login" must be between 3 and 10 characters')
   .matches(/^[a-zA-Z0-9_-]*$/)
   .withMessage('Field "login" can only contain letters, numbers, underscores and hyphens')
   .custom(async (login: string) => {
@@ -23,28 +29,35 @@ const loginValidation = body('login')
     return true;
   });
 
-/*Middleware "passwordValidation" проверяет, что поле "password":
-1. Является строкой.
-2. Состоит из не менее 6 и не более 20 символов.*/
 const passwordValidation = body('password')
+  .exists()
+  .withMessage('Field "password" is required')
   .isString()
   .withMessage('Field "password" must be a string')
   .trim()
+  .notEmpty()
+  .withMessage('Field "password" must not be empty')
   .isLength({ min: 6, max: 20 })
-  .withMessage('Field "password" is too short or too long');
+  .withMessage('Field "password" must be between 6 and 20 characters');
 
 /*Middleware "emailValidation" проверяет, что поле "email":
-1. Является строкой.
-2. Соответствует формату электронной почты.
-3. Является уникальной в БД.*/
+1. Существует в запросе.
+2. Является строкой.
+3. Не является пустым.
+4. Соответствует формату электронной почты.
+5. Является уникальным в БД.*/
 const emailValidation = body('email')
+  .exists()
+  .withMessage('Field "email" is required')
   .isString()
   .withMessage('Field "email" must be a string')
   .trim()
+  .notEmpty()
+  .withMessage('Field "email" must not be empty')
   .matches(/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/)
-  .withMessage('Field "email" has wrong format')
+  .withMessage('Field "email" is invalid')
   .isEmail()
-  .withMessage('Field "email" has wrong format')
+  .withMessage('Field "email" is invalid')
   .custom(async (email: string) => {
     /*Просим репозиторий "usersRepository" найти пользователя по email в БД. Если пользователь будет найден, то это
     означает, что email не уникальный. В таком случае выкидываем ошибку с информацией об этом.*/

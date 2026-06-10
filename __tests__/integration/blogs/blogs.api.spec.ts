@@ -23,19 +23,19 @@ import { CommentOutputDTO } from '../../../src/comments/routes/output-dto/commen
 import { createCommentInPost } from '../../utils/posts/create-comment-in-post';
 import { getCommentsListByPostId } from '../../utils/posts/get-comments-list-by-post-id';
 import { getCommentById } from '../../utils/comments/get-comment-by-id';
+import { PaginatedBlogsListOutputDTO } from '../../../src/blogs/routes/output-dto/paginated-blogs-list.output-dto';
+import { validBlogNames, validBlogsPaginationSettings, validPostsPaginationSettings } from '../../test-data/test-data';
+import { PaginatedPostsListOutputDTO } from '../../../src/posts/routes/output-dto/paginated-posts-list.output-dto';
 
-/*Тестовый набор.*/
 describe('Blogs API', () => {
-  /*Делаем предварительные действия и получаем настроенный экземпляр приложения Express.*/
   // const app = doBeforeTests();
   const app = doBeforeTestsWithMongoMemoryServer();
 
-  /*Тесты.*/
   it('✅ 001 should create a blog; POST /api/blogs', async () => {
     const createdBlog: BlogOutputDTO = await createBlog(app);
-    const createdBlogId: string = createdBlog.id;
-    const getBlogByIdResponse = await getBlogById(app, createdBlogId);
 
+    const createdBlogId: string = createdBlog.id;
+    const getBlogByIdResponse: BlogOutputDTO = await getBlogById(app, createdBlogId);
     expect(getBlogByIdResponse).toEqual(createdBlog);
   });
 
@@ -46,54 +46,42 @@ describe('Blogs API', () => {
     const getBlogByIdResponse: BlogOutputDTO = await getBlogById(app, createdBlogId);
 
     expect(getBlogByIdResponse).toEqual(createdBlog);
-    expect(getBlogByIdResponse.id).toBe(createdBlogId);
   });
 
   it('✅ 003 should return a list of blogs; GET /api/blogs', async () => {
     await Promise.all([createBlog(app), createBlog(app)]);
 
-    const getBlogsListResponse = await getBlogsList(app);
+    const getBlogsListResponse: PaginatedBlogsListOutputDTO = await getBlogsList(app);
 
     expect(getBlogsListResponse.items).toBeInstanceOf(Array);
     expect(getBlogsListResponse.items.length).toBe(2);
     expect(getBlogsListResponse.totalCount).toBe(2);
   });
 
-  it('✅ 004 should return a list of blogs when correct pagination settings passed; GET /api/blogs', async () => {
-    const pageSize: number = 5;
-    const pageNumber: number = 1;
-    const searchNameTerm: string = 'blog';
-    const sortDirection: string = 'asc';
-    const sortBy: string = 'name';
-    const url: string = `${SETTINGS.BLOGS_PATH}?pageSize=${pageSize}&pageNumber=${pageNumber}&searchNameTerm=${searchNameTerm}&sortDirection=${sortDirection}&sortBy=${sortBy}`;
-    const blogName_01 = 'blog name 01';
-    const blogName_02 = 'blog name 02';
-    const blogName_03 = 'blog name 03';
-    const blogName_04 = 'blog name 04';
-    const blogName_05 = 'blog name 05';
-    const blogName_06 = 'blog name 06';
+  it('✅ 004 should return a list of blogs when valid pagination settings passed; GET /api/blogs', async () => {
+    const url: string = `${SETTINGS.BLOGS_PATH}?pageSize=${validBlogsPaginationSettings.pageSize}&pageNumber=${validBlogsPaginationSettings.pageNumber}&searchNameTerm=${validBlogsPaginationSettings.searchNameTerm}&sortDirection=${validBlogsPaginationSettings.sortDirection}&sortBy=${validBlogsPaginationSettings.sortBy}`;
 
     await Promise.all([
-      createBlog(app, { name: blogName_01 }),
-      createBlog(app, { name: blogName_02 }),
-      createBlog(app, { name: blogName_03 }),
-      createBlog(app, { name: blogName_04 }),
-      createBlog(app, { name: blogName_05 }),
-      createBlog(app, { name: blogName_06 }),
+      createBlog(app, { name: validBlogNames.name_01 }),
+      createBlog(app, { name: validBlogNames.name_02 }),
+      createBlog(app, { name: validBlogNames.name_03 }),
+      createBlog(app, { name: validBlogNames.name_04 }),
+      createBlog(app, { name: validBlogNames.name_05 }),
+      createBlog(app, { name: validBlogNames.name_06 }),
       createBlog(app),
       createBlog(app),
     ]);
 
-    const getBlogsListResponse = await getBlogsList(app, url);
+    const getBlogsListResponse: PaginatedBlogsListOutputDTO = await getBlogsList(app, url);
 
     expect(getBlogsListResponse.items).toBeInstanceOf(Array);
     expect(getBlogsListResponse.items.length).toBe(5);
     expect(getBlogsListResponse.totalCount).toBe(6);
-    expect(getBlogsListResponse.items[0].name).toBe(blogName_01);
-    expect(getBlogsListResponse.items[1].name).toBe(blogName_02);
-    expect(getBlogsListResponse.items[2].name).toBe(blogName_03);
-    expect(getBlogsListResponse.items[3].name).toBe(blogName_04);
-    expect(getBlogsListResponse.items[4].name).toBe(blogName_05);
+    expect(getBlogsListResponse.items[0].name).toBe(validBlogNames.name_01);
+    expect(getBlogsListResponse.items[1].name).toBe(validBlogNames.name_02);
+    expect(getBlogsListResponse.items[2].name).toBe(validBlogNames.name_03);
+    expect(getBlogsListResponse.items[3].name).toBe(validBlogNames.name_04);
+    expect(getBlogsListResponse.items[4].name).toBe(validBlogNames.name_05);
   });
 
   it('✅ 005 should update a blog by ID; PUT /api/blogs/:id', async () => {
@@ -102,6 +90,7 @@ describe('Blogs API', () => {
     const updateBlogData: UpdateBlogInputDTO = getUpdateBlogInputDTO();
 
     await updateBlogById(app, createdBlogId, updateBlogData);
+
     const getBlogByIdResponse: BlogOutputDTO = await getBlogById(app, createdBlogId);
 
     expect(getBlogByIdResponse).toEqual({
@@ -119,6 +108,7 @@ describe('Blogs API', () => {
     const createdBlogId: string = createdBlog.id;
 
     await deleteBlogById(app, createdBlogId);
+
     await getBlogById(app, createdBlogId, HttpStatuses.NotFound_404);
   });
 
@@ -132,6 +122,7 @@ describe('Blogs API', () => {
     const testStatus: HttpStatuses = HttpStatuses.NotFound_404;
 
     await deleteBlogById(app, createdBlogId);
+
     await getBlogById(app, createdBlogId, testStatus);
     await getPostsListByBlogId(app, createdBlogId, undefined, testStatus);
     await getPostById(app, createdPostId_01, testStatus);
@@ -164,6 +155,7 @@ describe('Blogs API', () => {
     const testStatus: HttpStatuses = HttpStatuses.NotFound_404;
 
     await deleteBlogById(app, createdBlogId);
+
     await getBlogById(app, createdBlogId, testStatus);
     await getPostsListByBlogId(app, createdBlogId, undefined, testStatus);
     await getPostById(app, createdPostId_01, testStatus);
@@ -181,12 +173,10 @@ describe('Blogs API', () => {
     const createdBlogId: string = createdBlog.id;
 
     const createdPostInBlog: PostOutputDTO = await createPostInBlog(app, createdBlogId);
+
     const createdPostInBlogId: string = createdPostInBlog.id;
     const getPostByIdResponse: PostOutputDTO = await getPostById(app, createdPostInBlogId);
-
     expect(getPostByIdResponse).toEqual(createdPostInBlog);
-    expect(getPostByIdResponse.id).toBe(createdPostInBlogId);
-    expect(getPostByIdResponse.blogId).toBe(createdBlogId);
   });
 
   it('✅ 010 should return a list of posts for a blog by ID; GET /api/blogs/:blogId/posts', async () => {
@@ -194,21 +184,17 @@ describe('Blogs API', () => {
     const createdBlogId: string = createdBlog.id;
     await Promise.all([createPostInBlog(app, createdBlogId), createPostInBlog(app, createdBlogId)]);
 
-    const getPostsListByBlogIdResponse = await getPostsListByBlogId(app, createdBlogId);
+    const getPostsListByBlogIdResponse: PaginatedPostsListOutputDTO = await getPostsListByBlogId(app, createdBlogId);
 
     expect(getPostsListByBlogIdResponse.items).toBeInstanceOf(Array);
     expect(getPostsListByBlogIdResponse.items.length).toBe(2);
     expect(getPostsListByBlogIdResponse.totalCount).toBe(2);
   });
 
-  it('✅ 011 should return a list of posts for a blog by ID when correct pagination settings passed; GET /api/blogs/:blogId/posts', async () => {
-    const pageSize: number = 5;
-    const pageNumber: number = 1;
-    const sortDirection: string = 'asc';
-    const sortBy: string = 'title';
+  it('✅ 011 should return a list of posts for a blog by ID when valid pagination settings passed; GET /api/blogs/:blogId/posts', async () => {
     const createdBlog: BlogOutputDTO = await createBlog(app);
     const createdBlogId: string = createdBlog.id;
-    const url: string = `${SETTINGS.BLOGS_PATH}/${createdBlogId}/posts?pageSize=${pageSize}&pageNumber=${pageNumber}&sortDirection=${sortDirection}&sortBy=${sortBy}`;
+    const url: string = `${SETTINGS.BLOGS_PATH}/${createdBlogId}/posts?pageSize=${validPostsPaginationSettings.pageSize}&pageNumber=${validPostsPaginationSettings.pageNumber}&sortDirection=${validPostsPaginationSettings.sortDirection}&sortBy=${validPostsPaginationSettings.sortBy}`;
 
     await Promise.all([
       createPostInBlog(app, createdBlogId),
@@ -219,7 +205,11 @@ describe('Blogs API', () => {
       createPostInBlog(app, createdBlogId),
     ]);
 
-    const getPostsListByBlogIdResponse = await getPostsListByBlogId(app, createdBlogId, url);
+    const getPostsListByBlogIdResponse: PaginatedPostsListOutputDTO = await getPostsListByBlogId(
+      app,
+      createdBlogId,
+      url
+    );
 
     expect(getPostsListByBlogIdResponse.items).toBeInstanceOf(Array);
     expect(getPostsListByBlogIdResponse.items.length).toBe(5);

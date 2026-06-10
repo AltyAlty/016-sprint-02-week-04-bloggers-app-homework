@@ -36,7 +36,6 @@ describe('Comments API', () => {
     const getCommentByIdResponse: CommentOutputDTO = await getCommentById(app, createdCommentId);
 
     expect(getCommentByIdResponse).toEqual(createdComment);
-    expect(getCommentByIdResponse.id).toEqual(createdCommentId);
   });
 
   it('✅ 002 should update a comment by ID; PUT /api/comments/:id', async () => {
@@ -55,6 +54,7 @@ describe('Comments API', () => {
     const createdCommentId: string = createdComment.id;
 
     await updateCommentById(app, createdCommentId, accessToken, updateCommentData);
+
     const getCommentByIdResponse: CommentOutputDTO = await getCommentById(app, createdCommentId);
 
     expect(getCommentByIdResponse).toEqual({
@@ -80,6 +80,7 @@ describe('Comments API', () => {
     const createdCommentId: string = createdComment.id;
 
     await deleteCommentById(app, createdCommentId, accessToken);
+
     await getCommentById(app, createdCommentId, HttpStatuses.NotFound_404);
   });
 });

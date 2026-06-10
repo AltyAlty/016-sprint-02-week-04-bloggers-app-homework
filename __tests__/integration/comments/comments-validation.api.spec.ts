@@ -14,15 +14,13 @@ import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/c
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
 import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
 import { deleteCommentById } from '../../utils/comments/delete-comment-by-id';
+import { invalidAccessTokens, invalidCommentContents, invalidCommentIds } from '../../test-data/test-data';
 
 describe('Comments API', () => {
   // const app = doBeforeTests();
   const app = doBeforeTestsWithMongoMemoryServer();
 
-  it("❌ 001 should not return a comment by incorrect ID; GET /api/comments/:id'", async () => {
-    const incorrectCommentId_01: string = 'ABC';
-    const incorrectCommentId_02: number = 2;
-    const incorrectCommentId_03: null = null;
+  it("❌ 001 should not return a comment by invalid ID; GET /api/comments/:id'", async () => {
     const createdPost: PostOutputDTO = await createPost(app);
     const createdPostId: string = createdPost.id;
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
@@ -37,29 +35,21 @@ describe('Comments API', () => {
     const createdCommentId: string = createdComment.id;
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    const getCommentByIdResponse_01: any = await getCommentById(app, incorrectCommentId_01, testStatus);
-    const getCommentByIdResponse_02: any = await getCommentById(app, incorrectCommentId_02, testStatus);
-    const getCommentByIdResponse_03: any = await getCommentById(app, incorrectCommentId_03, testStatus);
-    const getCommentByIdResponse_04: CommentOutputDTO = await getCommentById(app, createdCommentId);
+    const getCommentByIdResponse_01: any = await getCommentById(app, invalidCommentIds.id_01, testStatus);
+    const getCommentByIdResponse_02: any = await getCommentById(app, invalidCommentIds.id_02, testStatus);
+    const getCommentByIdResponse_03: any = await getCommentById(app, invalidCommentIds.id_03, testStatus);
 
+    const getCommentByIdResponse_04: CommentOutputDTO = await getCommentById(app, createdCommentId);
     expect(getCommentByIdResponse_04).toEqual(createdComment);
     expect(getCommentByIdResponse_01.errorsMessages[0].field).toBe('id');
-    expect(getCommentByIdResponse_01.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(getCommentByIdResponse_01.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
     expect(getCommentByIdResponse_02.errorsMessages[0].field).toBe('id');
-    expect(getCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(getCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
     expect(getCommentByIdResponse_03.errorsMessages[0].field).toBe('id');
-    expect(getCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(getCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
   });
 
-  it('❌ 002 should not update a comment by ID without proper access token; PUT /api/comments/:id', async () => {
-    const incorrectAccessToken_01: string = '';
-    const incorrectAccessToken_02: string = '   ';
-    const incorrectAccessToken_03: string = 'token';
-    const incorrectAccessToken_04: number = 2;
-    const incorrectAccessToken_05: null = null;
-    const incorrectAccessToken_06: undefined = undefined;
-    const incorrectAccessToken_07: [] = [];
-    const incorrectAccessToken_08: {} = {};
+  it('❌ 002 should not update a comment by ID without a valid access token; PUT /api/comments/:id', async () => {
     const createdPost: PostOutputDTO = await createPost(app);
     const createdPostId: string = createdPost.id;
     const updateCommentData: UpdateCommentInputDTO = getUpdateCommentInputDTO();
@@ -75,23 +65,20 @@ describe('Comments API', () => {
     const createdCommentId: string = createdComment.id;
     const testStatus: HttpStatuses = HttpStatuses.Unauthorized_401;
 
-    await updateCommentById(app, createdCommentId, incorrectAccessToken_01, updateCommentData, testStatus);
-    await updateCommentById(app, createdCommentId, incorrectAccessToken_02, updateCommentData, testStatus);
-    await updateCommentById(app, createdCommentId, incorrectAccessToken_03, updateCommentData, testStatus);
-    await updateCommentById(app, createdCommentId, incorrectAccessToken_04, updateCommentData, testStatus);
-    await updateCommentById(app, createdCommentId, incorrectAccessToken_05, updateCommentData, testStatus);
-    await updateCommentById(app, createdCommentId, incorrectAccessToken_06, updateCommentData, testStatus);
-    await updateCommentById(app, createdCommentId, incorrectAccessToken_07, updateCommentData, testStatus);
-    await updateCommentById(app, createdCommentId, incorrectAccessToken_08, updateCommentData, testStatus);
-    const getCommentByIdResponse: CommentOutputDTO = await getCommentById(app, createdCommentId);
+    await updateCommentById(app, createdCommentId, invalidAccessTokens.AT_01, updateCommentData, testStatus);
+    await updateCommentById(app, createdCommentId, invalidAccessTokens.AT_02, updateCommentData, testStatus);
+    await updateCommentById(app, createdCommentId, invalidAccessTokens.AT_03, updateCommentData, testStatus);
+    await updateCommentById(app, createdCommentId, invalidAccessTokens.AT_04, updateCommentData, testStatus);
+    await updateCommentById(app, createdCommentId, invalidAccessTokens.AT_05, updateCommentData, testStatus);
+    await updateCommentById(app, createdCommentId, invalidAccessTokens.AT_06, updateCommentData, testStatus);
+    await updateCommentById(app, createdCommentId, invalidAccessTokens.AT_07, updateCommentData, testStatus);
+    await updateCommentById(app, createdCommentId, invalidAccessTokens.AT_08, updateCommentData, testStatus);
 
+    const getCommentByIdResponse: CommentOutputDTO = await getCommentById(app, createdCommentId);
     expect(getCommentByIdResponse).toEqual(createdComment);
   });
 
-  it('❌ 003 should not update a comment by incorrect ID; PUT /api/comments/:id', async () => {
-    const incorrectCommentId_01: string = 'ABC';
-    const incorrectCommentId_02: number = 2;
-    const incorrectCommentId_03: null = null;
+  it('❌ 003 should not update a comment by invalid ID; PUT /api/comments/:id', async () => {
     const createdPost: PostOutputDTO = await createPost(app);
     const createdPostId: string = createdPost.id;
     const updateCommentData: UpdateCommentInputDTO = getUpdateCommentInputDTO();
@@ -109,7 +96,7 @@ describe('Comments API', () => {
 
     const updateCommentByIdResponse_01: any = await updateCommentById(
       app,
-      incorrectCommentId_01,
+      invalidCommentIds.id_01,
       accessToken,
       updateCommentData,
       testStatus
@@ -117,7 +104,7 @@ describe('Comments API', () => {
 
     const updateCommentByIdResponse_02: any = await updateCommentById(
       app,
-      incorrectCommentId_02,
+      invalidCommentIds.id_02,
       accessToken,
       updateCommentData,
       testStatus
@@ -125,34 +112,23 @@ describe('Comments API', () => {
 
     const updateCommentByIdResponse_03: any = await updateCommentById(
       app,
-      incorrectCommentId_03,
+      invalidCommentIds.id_03,
       accessToken,
       updateCommentData,
       testStatus
     );
 
     const getCommentByIdResponse: CommentOutputDTO = await getCommentById(app, createdCommentId);
-
     expect(getCommentByIdResponse).toEqual(createdComment);
     expect(updateCommentByIdResponse_01.errorsMessages[0].field).toBe('id');
-    expect(updateCommentByIdResponse_01.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(updateCommentByIdResponse_01.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
     expect(updateCommentByIdResponse_02.errorsMessages[0].field).toBe('id');
-    expect(updateCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(updateCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
     expect(updateCommentByIdResponse_03.errorsMessages[0].field).toBe('id');
-    expect(updateCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(updateCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
   });
 
-  it('❌ 004 should not update a comment by ID when incorrect body passed; PUT /api/comments/:id', async () => {
-    const incorrectUpdateCommentData_01: UpdateCommentInputDTO = { content: 'qwe123zxc' };
-    const incorrectUpdateCommentData_02: UpdateCommentInputDTO = { content: '' };
-    const incorrectUpdateCommentData_03: UpdateCommentInputDTO = { content: '   ' };
-    const incorrectUpdateCommentData_04: UpdateCommentInputDTO = { content: 'ABC' };
-    const incorrectUpdateCommentData_05: UpdateCommentInputDTO = { content: '1234567890' };
-    const incorrectUpdateCommentData_06: { content: [] } = { content: [] };
-    const incorrectUpdateCommentData_07: { content: {} } = { content: {} };
-    const incorrectUpdateCommentData_08: { content: null } = { content: null };
-    const incorrectUpdateCommentData_09: { content: undefined } = { content: undefined };
-    const incorrectUpdateCommentData_10: { content: number } = { content: 1234567890 };
+  it('❌ 004 should not update a comment by ID when an invalid body passed; PUT /api/comments/:id', async () => {
     const createdPost: PostOutputDTO = await createPost(app);
     const createdPostId: string = createdPost.id;
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
@@ -171,7 +147,7 @@ describe('Comments API', () => {
       app,
       createdCommentId,
       accessToken,
-      incorrectUpdateCommentData_01,
+      { content: invalidCommentContents.content_01 },
       testStatus
     );
 
@@ -179,7 +155,7 @@ describe('Comments API', () => {
       app,
       createdCommentId,
       accessToken,
-      incorrectUpdateCommentData_02,
+      { content: invalidCommentContents.content_02 },
       testStatus
     );
 
@@ -187,7 +163,7 @@ describe('Comments API', () => {
       app,
       createdCommentId,
       accessToken,
-      incorrectUpdateCommentData_03,
+      { content: invalidCommentContents.content_03 },
       testStatus
     );
 
@@ -195,7 +171,7 @@ describe('Comments API', () => {
       app,
       createdCommentId,
       accessToken,
-      incorrectUpdateCommentData_04,
+      { content: invalidCommentContents.content_04 },
       testStatus
     );
 
@@ -203,7 +179,7 @@ describe('Comments API', () => {
       app,
       createdCommentId,
       accessToken,
-      incorrectUpdateCommentData_05,
+      { content: invalidCommentContents.content_05 },
       testStatus
     );
 
@@ -211,7 +187,7 @@ describe('Comments API', () => {
       app,
       createdCommentId,
       accessToken,
-      incorrectUpdateCommentData_06,
+      { content: invalidCommentContents.content_06 },
       testStatus
     );
 
@@ -219,7 +195,7 @@ describe('Comments API', () => {
       app,
       createdCommentId,
       accessToken,
-      incorrectUpdateCommentData_07,
+      { content: invalidCommentContents.content_07 },
       testStatus
     );
 
@@ -227,7 +203,7 @@ describe('Comments API', () => {
       app,
       createdCommentId,
       accessToken,
-      incorrectUpdateCommentData_08,
+      { content: invalidCommentContents.content_08 },
       testStatus
     );
 
@@ -235,7 +211,7 @@ describe('Comments API', () => {
       app,
       createdCommentId,
       accessToken,
-      incorrectUpdateCommentData_09,
+      { content: invalidCommentContents.content_09 },
       testStatus
     );
 
@@ -243,23 +219,34 @@ describe('Comments API', () => {
       app,
       createdCommentId,
       accessToken,
-      incorrectUpdateCommentData_10,
+      { content: invalidCommentContents.content_10 },
       testStatus
     );
 
     const getCommentByIdResponse: CommentOutputDTO = await getCommentById(app, createdCommentId);
-
     expect(getCommentByIdResponse).toEqual(createdComment);
     expect(updateCommentByIdResponse_01.errorsMessages[0].field).toBe('content');
-    expect(updateCommentByIdResponse_01.errorsMessages[0].message).toBe('Field "content" is too short or too long');
+
+    expect(updateCommentByIdResponse_01.errorsMessages[0].message).toBe(
+      'Field "content" must be between 20 and 300 characters'
+    );
+
     expect(updateCommentByIdResponse_02.errorsMessages[0].field).toBe('content');
-    expect(updateCommentByIdResponse_02.errorsMessages[0].message).toBe('Field "content" is too short or too long');
+    expect(updateCommentByIdResponse_02.errorsMessages[0].message).toBe('Field "content" must not be empty');
     expect(updateCommentByIdResponse_03.errorsMessages[0].field).toBe('content');
-    expect(updateCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "content" is too short or too long');
+    expect(updateCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "content" must not be empty');
     expect(updateCommentByIdResponse_04.errorsMessages[0].field).toBe('content');
-    expect(updateCommentByIdResponse_04.errorsMessages[0].message).toBe('Field "content" is too short or too long');
+
+    expect(updateCommentByIdResponse_04.errorsMessages[0].message).toBe(
+      'Field "content" must be between 20 and 300 characters'
+    );
+
     expect(updateCommentByIdResponse_05.errorsMessages[0].field).toBe('content');
-    expect(updateCommentByIdResponse_05.errorsMessages[0].message).toBe('Field "content" is too short or too long');
+
+    expect(updateCommentByIdResponse_05.errorsMessages[0].message).toBe(
+      'Field "content" must be between 20 and 300 characters'
+    );
+
     expect(updateCommentByIdResponse_06.errorsMessages[0].field).toBe('content');
     expect(updateCommentByIdResponse_06.errorsMessages[0].message).toBe('Field "content" must be a string');
     expect(updateCommentByIdResponse_07.errorsMessages[0].field).toBe('content');
@@ -267,20 +254,12 @@ describe('Comments API', () => {
     expect(updateCommentByIdResponse_08.errorsMessages[0].field).toBe('content');
     expect(updateCommentByIdResponse_08.errorsMessages[0].message).toBe('Field "content" must be a string');
     expect(updateCommentByIdResponse_09.errorsMessages[0].field).toBe('content');
-    expect(updateCommentByIdResponse_09.errorsMessages[0].message).toBe('Field "content" must be a string');
+    expect(updateCommentByIdResponse_09.errorsMessages[0].message).toBe('Field "content" is required');
     expect(updateCommentByIdResponse_10.errorsMessages[0].field).toBe('content');
     expect(updateCommentByIdResponse_10.errorsMessages[0].message).toBe('Field "content" must be a string');
   });
 
-  it('❌ 005 should not delete a comment by ID without proper access token; DELETE /api/comments/:id', async () => {
-    const incorrectAccessToken_01: string = '';
-    const incorrectAccessToken_02: string = '   ';
-    const incorrectAccessToken_03: string = 'token';
-    const incorrectAccessToken_04: number = 2;
-    const incorrectAccessToken_05: null = null;
-    const incorrectAccessToken_06: undefined = undefined;
-    const incorrectAccessToken_07: [] = [];
-    const incorrectAccessToken_08: {} = {};
+  it('❌ 005 should not delete a comment by ID without a valid access token; DELETE /api/comments/:id', async () => {
     const createdPost: PostOutputDTO = await createPost(app);
     const createdPostId: string = createdPost.id;
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
@@ -295,23 +274,20 @@ describe('Comments API', () => {
     const createdCommentId: string = createdComment.id;
     const testStatus: HttpStatuses = HttpStatuses.Unauthorized_401;
 
-    await deleteCommentById(app, createdCommentId, incorrectAccessToken_01, testStatus);
-    await deleteCommentById(app, createdCommentId, incorrectAccessToken_02, testStatus);
-    await deleteCommentById(app, createdCommentId, incorrectAccessToken_03, testStatus);
-    await deleteCommentById(app, createdCommentId, incorrectAccessToken_04, testStatus);
-    await deleteCommentById(app, createdCommentId, incorrectAccessToken_05, testStatus);
-    await deleteCommentById(app, createdCommentId, incorrectAccessToken_06, testStatus);
-    await deleteCommentById(app, createdCommentId, incorrectAccessToken_07, testStatus);
-    await deleteCommentById(app, createdCommentId, incorrectAccessToken_08, testStatus);
-    const getCommentByIdResponse: CommentOutputDTO = await getCommentById(app, createdCommentId);
+    await deleteCommentById(app, createdCommentId, invalidAccessTokens.AT_01, testStatus);
+    await deleteCommentById(app, createdCommentId, invalidAccessTokens.AT_02, testStatus);
+    await deleteCommentById(app, createdCommentId, invalidAccessTokens.AT_03, testStatus);
+    await deleteCommentById(app, createdCommentId, invalidAccessTokens.AT_04, testStatus);
+    await deleteCommentById(app, createdCommentId, invalidAccessTokens.AT_05, testStatus);
+    await deleteCommentById(app, createdCommentId, invalidAccessTokens.AT_06, testStatus);
+    await deleteCommentById(app, createdCommentId, invalidAccessTokens.AT_07, testStatus);
+    await deleteCommentById(app, createdCommentId, invalidAccessTokens.AT_08, testStatus);
 
+    const getCommentByIdResponse: CommentOutputDTO = await getCommentById(app, createdCommentId);
     expect(getCommentByIdResponse).toEqual(createdComment);
   });
 
-  it('❌ 006 should not delete a comment by incorrect ID; DELETE /api/comments/:id', async () => {
-    const incorrectCommentId_01: string = 'ABC';
-    const incorrectCommentId_02: number = 2;
-    const incorrectCommentId_03: null = null;
+  it('❌ 006 should not delete a comment by invalid ID; DELETE /api/comments/:id', async () => {
     const createdPost: PostOutputDTO = await createPost(app);
     const createdPostId: string = createdPost.id;
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
@@ -328,33 +304,32 @@ describe('Comments API', () => {
 
     const deleteCommentByIdResponse_01: any = await deleteCommentById(
       app,
-      incorrectCommentId_01,
+      invalidCommentIds.id_01,
       accessToken,
       testStatus
     );
 
     const deleteCommentByIdResponse_02: any = await deleteCommentById(
       app,
-      incorrectCommentId_02,
+      invalidCommentIds.id_02,
       accessToken,
       testStatus
     );
 
     const deleteCommentByIdResponse_03: any = await deleteCommentById(
       app,
-      incorrectCommentId_03,
+      invalidCommentIds.id_03,
       accessToken,
       testStatus
     );
 
     const getCommentByIdResponse: CommentOutputDTO = await getCommentById(app, createdCommentId);
-
     expect(getCommentByIdResponse).toEqual(createdComment);
     expect(deleteCommentByIdResponse_01.errorsMessages[0].field).toBe('id');
-    expect(deleteCommentByIdResponse_01.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(deleteCommentByIdResponse_01.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
     expect(deleteCommentByIdResponse_02.errorsMessages[0].field).toBe('id');
-    expect(deleteCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(deleteCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
     expect(deleteCommentByIdResponse_03.errorsMessages[0].field).toBe('id');
-    expect(deleteCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(deleteCommentByIdResponse_03.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
   });
 });

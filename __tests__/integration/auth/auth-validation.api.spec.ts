@@ -11,45 +11,39 @@ import { LoginDataInputDTO } from '../../../src/auth/routes/input-dto/login-data
 import { MeOutputDTO } from '../../../src/auth/routes/output-dto/me.output-dto';
 import { getAuthDataByAccessToken } from '../../utils/auth/get-auth-data-by-access-token';
 import { SETTINGS } from '../../../src/core/settings/settings';
+import { invalidAccessTokens, invalidUserLoginsOrEmails, invalidUserPasswords } from '../../test-data/test-data';
 
 describe('Auth API validation', () => {
   // const app = doBeforeTests();
   const app = doBeforeTestsWithMongoMemoryServer();
 
-  it('❌ 001 should not authenticate a user when incorrect body passed; POST /api/auth/login', async () => {
-    const incorrectLoginOrEmail_01: string = '';
-    const incorrectLoginOrEmail_02: string = '    ';
-    const incorrectLoginOrEmail_03: null = null;
-    const incorrectPassword_01: string = '';
-    const incorrectPassword_02: string = '   ';
-    const incorrectPassword_03: string = '1';
-    const incorrectPassword_04: string = '012345678900123456789000000';
-    const incorrectPassword_05: null = null;
-    const correctCreateUserData: CreateUserInputDTO = getCreateUserInputDTO();
-    const correctCreateUserLogin: string = correctCreateUserData.login;
-    const correctCreateUserEmail: string = correctCreateUserData.email;
-    const correctCreateUserPassword: string = correctCreateUserData.password;
-    const createdUser: UserOutputDTO = await createUser(app, correctCreateUserData);
+  it('❌ 001 should not authenticate a user when an invalid body passed; POST /api/auth/login', async () => {
+    const validCreateUserData: CreateUserInputDTO = getCreateUserInputDTO();
+    const validCreateUserLogin: string = validCreateUserData.login;
+    const validCreateUserEmail: string = validCreateUserData.email;
+    const validCreateUserPassword: string = validCreateUserData.password;
+    const createdUser: UserOutputDTO = await createUser(app, validCreateUserData);
     const createdUserId: string = createdUser.id;
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    await loginUser(app, { loginOrEmail: incorrectLoginOrEmail_01 }, testStatus);
-    await loginUser(app, { loginOrEmail: incorrectLoginOrEmail_02 }, testStatus);
-    await loginUser(app, { loginOrEmail: incorrectLoginOrEmail_03 }, testStatus);
-    await loginUser(app, { password: incorrectPassword_01 }, testStatus);
-    await loginUser(app, { password: incorrectPassword_02 }, testStatus);
-    await loginUser(app, { password: incorrectPassword_03 }, testStatus);
-    await loginUser(app, { password: incorrectPassword_04 }, testStatus);
-    await loginUser(app, { password: incorrectPassword_05 }, testStatus);
+    await loginUser(app, { loginOrEmail: invalidUserLoginsOrEmails.loginOrEmail_01 }, testStatus);
+    await loginUser(app, { loginOrEmail: invalidUserLoginsOrEmails.loginOrEmail_02 }, testStatus);
+    await loginUser(app, { loginOrEmail: invalidUserLoginsOrEmails.loginOrEmail_03 }, testStatus);
+    await loginUser(app, { password: invalidUserPasswords.password_01 }, testStatus);
+    await loginUser(app, { password: invalidUserPasswords.password_02 }, testStatus);
+    await loginUser(app, { password: invalidUserPasswords.password_03 }, testStatus);
+    await loginUser(app, { password: invalidUserPasswords.password_04 }, testStatus);
+    await loginUser(app, { password: invalidUserPasswords.password_05 }, testStatus);
+    await loginUser(app, { password: invalidUserPasswords.password_06 }, testStatus);
 
     const accessToken_01: string = await loginUser(app, {
-      loginOrEmail: correctCreateUserLogin,
-      password: correctCreateUserPassword,
+      loginOrEmail: validCreateUserLogin,
+      password: validCreateUserPassword,
     });
 
     const accessToken_02: string = await loginUser(app, {
-      loginOrEmail: correctCreateUserEmail,
-      password: correctCreateUserPassword,
+      loginOrEmail: validCreateUserEmail,
+      password: validCreateUserPassword,
     });
 
     const decodedToken_01: { userId: string } | null = await jwtAdapter.verifyToken(
@@ -72,7 +66,7 @@ describe('Auth API validation', () => {
     expect(decodedToken_02!.userId).toBe(createdUserId);
   });
 
-  it('❌ 002 should not authenticate a user without proper credentials; POST /api/auth/login', async () => {
+  it('❌ 002 should not authenticate a user without valid credentials; POST /api/auth/login', async () => {
     const createUserData_01: CreateUserInputDTO = getCreateUserInputDTO();
 
     const createUserData_02: CreateUserInputDTO = {
@@ -156,15 +150,7 @@ describe('Auth API validation', () => {
     expect(decodedToken_04!.userId).toBe(createdUserId_02);
   });
 
-  it('❌ 003 should not return user data without proper access token; GET /api/auth/login', async () => {
-    const incorrectAccessToken_01: string = '';
-    const incorrectAccessToken_02: string = '   ';
-    const incorrectAccessToken_03: string = 'token';
-    const incorrectAccessToken_04: number = 2;
-    const incorrectAccessToken_05: null = null;
-    const incorrectAccessToken_06: undefined = undefined;
-    const incorrectAccessToken_07: [] = [];
-    const incorrectAccessToken_08: {} = {};
+  it('❌ 003 should not return user data without a valid access token; GET /api/auth/login', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
     const createUserEmail: string = createUserData.email;
@@ -174,14 +160,15 @@ describe('Auth API validation', () => {
     const accessToken: string = await loginUser(app, loginUserData);
     const testStatus: HttpStatuses = HttpStatuses.Unauthorized_401;
 
-    await getAuthDataByAccessToken(app, incorrectAccessToken_01, testStatus);
-    await getAuthDataByAccessToken(app, incorrectAccessToken_02, testStatus);
-    await getAuthDataByAccessToken(app, incorrectAccessToken_03, testStatus);
-    await getAuthDataByAccessToken(app, incorrectAccessToken_04, testStatus);
-    await getAuthDataByAccessToken(app, incorrectAccessToken_05, testStatus);
-    await getAuthDataByAccessToken(app, incorrectAccessToken_06, testStatus);
-    await getAuthDataByAccessToken(app, incorrectAccessToken_07, testStatus);
-    await getAuthDataByAccessToken(app, incorrectAccessToken_08, testStatus);
+    await getAuthDataByAccessToken(app, invalidAccessTokens.AT_01, testStatus);
+    await getAuthDataByAccessToken(app, invalidAccessTokens.AT_02, testStatus);
+    await getAuthDataByAccessToken(app, invalidAccessTokens.AT_03, testStatus);
+    await getAuthDataByAccessToken(app, invalidAccessTokens.AT_04, testStatus);
+    await getAuthDataByAccessToken(app, invalidAccessTokens.AT_05, testStatus);
+    await getAuthDataByAccessToken(app, invalidAccessTokens.AT_06, testStatus);
+    await getAuthDataByAccessToken(app, invalidAccessTokens.AT_07, testStatus);
+    await getAuthDataByAccessToken(app, invalidAccessTokens.AT_08, testStatus);
+
     const authCreatedUserData: MeOutputDTO = await getAuthDataByAccessToken(app, accessToken);
 
     expect(authCreatedUserData).toEqual({

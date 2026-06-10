@@ -8,6 +8,15 @@ import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/c
 import { PaginatedUsersListOutputDTO } from '../../../src/users/routes/output-dto/paginated-users-list.output-dto';
 import { getUsersList } from '../../utils/users/get-users-list';
 import { deleteUserById } from '../../utils/users/delete-user-by-id';
+import {
+  invalidUserEmails,
+  invalidUserIds,
+  invalidUserLogins,
+  invalidUserPasswords,
+  invalidUsersPaginationSettings,
+  validUserData,
+  validUsersPaginationSettings,
+} from '../../test-data/test-data';
 
 describe('Users API validation', () => {
   // const app = doBeforeTests();
@@ -17,129 +26,128 @@ describe('Users API validation', () => {
     await Promise.all([createUser(app), createUser(app)]);
 
     await getUsersList(app, undefined, HttpStatuses.Unauthorized_401, 'token');
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
 
+    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
     expect(getUsersListResponse.items).toBeInstanceOf(Array);
     expect(getUsersListResponse.items.length).toBe(2);
     expect(getUsersListResponse.totalCount).toBe(2);
   });
 
-  it('❌ 002 should not return a list of users when incorrect pagination settings passed; GET /api/users', async () => {
-    const correctPageSize: number = 5;
-    const correctPageNumber: number = 1;
-    const correctSearchLoginTerm: string = 'i';
-    const correctSearchEmailTerm: string = 'abc';
-    const correctSortDirection: string = 'asc';
-    const correctSortBy: string = 'login';
-    const correctUrl: string = `${SETTINGS.USERS_PATH}?pageSize=${correctPageSize}&pageNumber=${correctPageNumber}&searchLoginTerm=${correctSearchLoginTerm}&searchEmailTerm=${correctSearchEmailTerm}&sortDirection=${correctSortDirection}&sortBy=${correctSortBy}`;
-    const incorrectPageSize: number = 101;
-    const incorrectPageNumber: number = -1;
-    const incorrectSortDirection: string = 'cas';
-    const incorrectSortBy: string = 'name';
-    const incorrectUrl_01: string = `${SETTINGS.USERS_PATH}?pageSize=${incorrectPageSize}&pageNumber=${correctPageNumber}&searchLoginTerm=${correctSearchLoginTerm}&searchEmailTerm=${correctSearchEmailTerm}&sortDirection=${correctSortDirection}&sortBy=${correctSortBy}`;
-    const incorrectUrl_02: string = `${SETTINGS.USERS_PATH}?pageSize=${correctPageSize}&pageNumber=${incorrectPageNumber}&searchLoginTerm=${correctSearchLoginTerm}&searchEmailTerm=${correctSearchEmailTerm}&sortDirection=${correctSortDirection}&sortBy=${correctSortBy}`;
-    const incorrectUrl_03: string = `${SETTINGS.USERS_PATH}?pageSize=${correctPageSize}&pageNumber=${correctPageNumber}&searchLoginTerm=${correctSearchLoginTerm}&searchEmailTerm=${correctSearchEmailTerm}&sortDirection=${incorrectSortDirection}&sortBy=${correctSortBy}`;
-    const incorrectUrl_04: string = `${SETTINGS.USERS_PATH}?pageSize=${correctPageSize}&pageNumber=${correctPageNumber}&searchLoginTerm=${correctSearchLoginTerm}&searchEmailTerm=${correctSearchEmailTerm}&sortDirection=${correctSortDirection}&sortBy=${incorrectSortBy}`;
-    const userData_01: { login: string; email: string } = { login: 'John', email: 'moon@example.com' };
-    const userData_02: { login: string; email: string } = { login: 'Abby', email: 'earth@example.com' };
-    const userData_03: { login: string; email: string } = { login: 'Mike', email: 'pluto@example.com' };
-    const userData_04: { login: string; email: string } = { login: 'Jim', email: 'mercury@example.abc' };
-    const userData_05: { login: string; email: string } = { login: 'Kate', email: 'venus@example.com' };
-    const userData_06: { login: string; email: string } = { login: 'Billy', email: 'satrun@example.abc' };
+  it('❌ 002 should not return a list of users when invalid pagination settings passed; GET /api/users', async () => {
+    const validUrl: string = `${SETTINGS.USERS_PATH}?pageSize=${validUsersPaginationSettings.pageSize}&pageNumber=${validUsersPaginationSettings.pageNumber}&searchLoginTerm=${validUsersPaginationSettings.searchLoginTerm}&searchEmailTerm=${validUsersPaginationSettings.searchEmailTerm}&sortDirection=${validUsersPaginationSettings.sortDirection}&sortBy=${validUsersPaginationSettings.sortBy}`;
+    const invalidUrl_01: string = `${SETTINGS.USERS_PATH}?pageSize=${invalidUsersPaginationSettings.pageSize}&pageNumber=${validUsersPaginationSettings.pageNumber}&searchLoginTerm=${validUsersPaginationSettings.searchLoginTerm}&searchEmailTerm=${validUsersPaginationSettings.searchEmailTerm}&sortDirection=${validUsersPaginationSettings.sortDirection}&sortBy=${validUsersPaginationSettings.sortBy}`;
+    const invalidUrl_02: string = `${SETTINGS.USERS_PATH}?pageSize=${validUsersPaginationSettings.pageSize}&pageNumber=${invalidUsersPaginationSettings.pageNumber}&searchLoginTerm=${validUsersPaginationSettings.searchLoginTerm}&searchEmailTerm=${validUsersPaginationSettings.searchEmailTerm}&sortDirection=${validUsersPaginationSettings.sortDirection}&sortBy=${validUsersPaginationSettings.sortBy}`;
+    const invalidUrl_03: string = `${SETTINGS.USERS_PATH}?pageSize=${validUsersPaginationSettings.pageSize}&pageNumber=${validUsersPaginationSettings.pageNumber}&searchLoginTerm=${validUsersPaginationSettings.searchLoginTerm}&searchEmailTerm=${validUsersPaginationSettings.searchEmailTerm}&sortDirection=${invalidUsersPaginationSettings.sortDirection}&sortBy=${validUsersPaginationSettings.sortBy}`;
+    const invalidUrl_04: string = `${SETTINGS.USERS_PATH}?pageSize=${validUsersPaginationSettings.pageSize}&pageNumber=${validUsersPaginationSettings.pageNumber}&searchLoginTerm=${validUsersPaginationSettings.searchLoginTerm}&searchEmailTerm=${validUsersPaginationSettings.searchEmailTerm}&sortDirection=${validUsersPaginationSettings.sortDirection}&sortBy=${invalidUsersPaginationSettings.sortBy}`;
 
     await Promise.all([
-      createUser(app, userData_01),
-      createUser(app, userData_02),
-      createUser(app, userData_03),
-      createUser(app, userData_04),
-      createUser(app, userData_05),
-      createUser(app, userData_06),
+      createUser(app, validUserData.data_01),
+      createUser(app, validUserData.data_02),
+      createUser(app, validUserData.data_03),
+      createUser(app, validUserData.data_04),
+      createUser(app, validUserData.data_05),
+      createUser(app, validUserData.data_06),
     ]);
 
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    const getUsersListResponse_01: any = await getUsersList(app, incorrectUrl_01, testStatus);
-    const getUsersListResponse_02: any = await getUsersList(app, incorrectUrl_02, testStatus);
-    const getUsersListResponse_03: any = await getUsersList(app, incorrectUrl_03, testStatus);
-    const getUsersListResponse_04: any = await getUsersList(app, incorrectUrl_04, testStatus);
-    const getUsersListResponse_05: PaginatedUsersListOutputDTO = await getUsersList(app, correctUrl);
+    const getUsersListResponse_01: any = await getUsersList(app, invalidUrl_01, testStatus);
+    const getUsersListResponse_02: any = await getUsersList(app, invalidUrl_02, testStatus);
+    const getUsersListResponse_03: any = await getUsersList(app, invalidUrl_03, testStatus);
+    const getUsersListResponse_04: any = await getUsersList(app, invalidUrl_04, testStatus);
 
+    expect(getUsersListResponse_01.errorsMessages[0].field).toBe('pageSize');
+
+    expect(getUsersListResponse_01.errorsMessages[0].message).toBe(
+      'Field "pageSize" must be between 1 and 100 characters'
+    );
+
+    expect(getUsersListResponse_02.errorsMessages[0].field).toBe('pageNumber');
+    expect(getUsersListResponse_02.errorsMessages[0].message).toBe('Field "pageNumber" must be a positive integer');
+    expect(getUsersListResponse_03.errorsMessages[0].field).toBe('sortDirection');
+    expect(getUsersListResponse_03.errorsMessages[0].message).toBe('Field "sortDirection" must be: asc, desc');
+    expect(getUsersListResponse_04.errorsMessages[0].field).toBe('sortBy');
+    expect(getUsersListResponse_04.errorsMessages[0].message).toBe('Field "sortBy" must be: createdAt, login, email');
+    const getUsersListResponse_05: PaginatedUsersListOutputDTO = await getUsersList(app, validUrl);
     expect(getUsersListResponse_05.items).toBeInstanceOf(Array);
     expect(getUsersListResponse_05.items.length).toBe(3);
     expect(getUsersListResponse_05.totalCount).toBe(3);
-    expect(getUsersListResponse_05.items[0].login).toBe(userData_06.login);
-    expect(getUsersListResponse_05.items[1].login).toBe(userData_04.login);
-    expect(getUsersListResponse_05.items[2].login).toBe(userData_03.login);
-    expect(getUsersListResponse_01.errorsMessages[0].field).toBe('pageSize');
-    expect(getUsersListResponse_01.errorsMessages[0].message).toBe('Page size must be between 1 and 100');
-    expect(getUsersListResponse_02.errorsMessages[0].field).toBe('pageNumber');
-    expect(getUsersListResponse_02.errorsMessages[0].message).toBe('Page number must be a positive integer');
-    expect(getUsersListResponse_03.errorsMessages[0].field).toBe('sortDirection');
-    expect(getUsersListResponse_03.errorsMessages[0].message).toBe('Sort direction must be one of: asc, desc');
-    expect(getUsersListResponse_04.errorsMessages[0].field).toBe('sortBy');
-
-    expect(getUsersListResponse_04.errorsMessages[0].message).toBe(
-      'Invalid sort field. Allowed values: createdAt, login, email'
-    );
+    expect(getUsersListResponse_05.items[0].login).toBe(validUserData.data_06.login);
+    expect(getUsersListResponse_05.items[1].login).toBe(validUserData.data_04.login);
+    expect(getUsersListResponse_05.items[2].login).toBe(validUserData.data_03.login);
   });
 
   it('❌ 003 should not create a user without proper basic authorization; POST /api/users', async () => {
     await createUser(app, undefined, HttpStatuses.Unauthorized_401, 'token');
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
 
+    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
     expect(getUsersListResponse.items).toBeInstanceOf(Array);
     expect(getUsersListResponse.items.length).toBe(0);
     expect(getUsersListResponse.totalCount).toBe(0);
   });
 
-  it('❌ 004 should not create a user when incorrect body passed; POST /api/users', async () => {
-    const incorrectLogin_01: string = '';
-    const incorrectLogin_02: string = '   ';
-    const incorrectLogin_03: string = '0123456789111111';
-    const incorrectLogin_04: string = '!@#$%^&*()';
-    const incorrectLogin_05: string = 'ab';
-    const incorrectLogin_06: null = null;
-    const incorrectPassword_01: string = '';
-    const incorrectPassword_02: string = '   ';
-    const incorrectPassword_03: string = '12345';
-    const incorrectPassword_04: string = '012345678901234567890';
-    const incorrectPassword_05: string = '01234567890123456789000000';
-    const incorrectPassword_06: null = null;
-    const incorrectEmail_01: string = '';
-    const incorrectEmail_02: string = '   ';
-    const incorrectEmail_03: string = 'user#example.com';
-    const incorrectEmail_04: string = 'fd2xny8xnf';
-    const incorrectEmail_05: null = null;
+  it('❌ 004 should not create a user when an invalid body passed; POST /api/users', async () => {
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    const createUserResponse_01: any = await createUser(app, { login: incorrectLogin_01 }, testStatus);
-    const createUserResponse_02: any = await createUser(app, { login: incorrectLogin_02 }, testStatus);
-    const createUserResponse_03: any = await createUser(app, { login: incorrectLogin_03 }, testStatus);
-    const createUserResponse_04: any = await createUser(app, { login: incorrectLogin_04 }, testStatus);
-    const createUserResponse_05: any = await createUser(app, { login: incorrectLogin_05 }, testStatus);
-    const createUserResponse_06: any = await createUser(app, { login: incorrectLogin_06 }, testStatus);
-    const createUserResponse_07: any = await createUser(app, { password: incorrectPassword_01 }, testStatus);
-    const createUserResponse_08: any = await createUser(app, { password: incorrectPassword_02 }, testStatus);
-    const createUserResponse_09: any = await createUser(app, { password: incorrectPassword_03 }, testStatus);
-    const createUserResponse_10: any = await createUser(app, { password: incorrectPassword_04 }, testStatus);
-    const createUserResponse_11: any = await createUser(app, { password: incorrectPassword_05 }, testStatus);
-    const createUserResponse_12: any = await createUser(app, { password: incorrectPassword_06 }, testStatus);
-    const createUserResponse_13: any = await createUser(app, { email: incorrectEmail_01 }, testStatus);
-    const createUserResponse_14: any = await createUser(app, { email: incorrectEmail_02 }, testStatus);
-    const createUserResponse_15: any = await createUser(app, { email: incorrectEmail_03 }, testStatus);
-    const createUserResponse_16: any = await createUser(app, { email: incorrectEmail_04 }, testStatus);
-    const createUserResponse_17: any = await createUser(app, { email: incorrectEmail_05 }, testStatus);
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
+    const createUserResponse_01: any = await createUser(app, { login: invalidUserLogins.login_01 }, testStatus);
+    const createUserResponse_02: any = await createUser(app, { login: invalidUserLogins.login_02 }, testStatus);
+    const createUserResponse_03: any = await createUser(app, { login: invalidUserLogins.login_03 }, testStatus);
+    const createUserResponse_04: any = await createUser(app, { login: invalidUserLogins.login_04 }, testStatus);
+    const createUserResponse_05: any = await createUser(app, { login: invalidUserLogins.login_05 }, testStatus);
+    const createUserResponse_06: any = await createUser(app, { login: invalidUserLogins.login_06 }, testStatus);
 
+    const createUserResponse_07: any = await createUser(
+      app,
+      { password: invalidUserPasswords.password_01 },
+      testStatus
+    );
+
+    const createUserResponse_08: any = await createUser(
+      app,
+      { password: invalidUserPasswords.password_02 },
+      testStatus
+    );
+
+    const createUserResponse_09: any = await createUser(
+      app,
+      { password: invalidUserPasswords.password_03 },
+      testStatus
+    );
+
+    const createUserResponse_10: any = await createUser(
+      app,
+      { password: invalidUserPasswords.password_04 },
+      testStatus
+    );
+
+    const createUserResponse_11: any = await createUser(
+      app,
+      { password: invalidUserPasswords.password_05 },
+      testStatus
+    );
+
+    const createUserResponse_12: any = await createUser(
+      app,
+      { password: invalidUserPasswords.password_06 },
+      testStatus
+    );
+
+    const createUserResponse_13: any = await createUser(app, { email: invalidUserEmails.email_01 }, testStatus);
+    const createUserResponse_14: any = await createUser(app, { email: invalidUserEmails.email_02 }, testStatus);
+    const createUserResponse_15: any = await createUser(app, { email: invalidUserEmails.email_03 }, testStatus);
+    const createUserResponse_16: any = await createUser(app, { email: invalidUserEmails.email_04 }, testStatus);
+    const createUserResponse_17: any = await createUser(app, { email: invalidUserEmails.email_05 }, testStatus);
+
+    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
     expect(getUsersListResponse.items).toBeInstanceOf(Array);
     expect(getUsersListResponse.items.length).toBe(0);
     expect(getUsersListResponse.totalCount).toBe(0);
     expect(createUserResponse_01.errorsMessages[0].field).toBe('login');
-    expect(createUserResponse_01.errorsMessages[0].message).toBe('Field "login" is too short or too long');
+    expect(createUserResponse_01.errorsMessages[0].message).toBe('Field "login" must not be empty');
     expect(createUserResponse_02.errorsMessages[0].field).toBe('login');
-    expect(createUserResponse_02.errorsMessages[0].message).toBe('Field "login" is too short or too long');
+    expect(createUserResponse_02.errorsMessages[0].message).toBe('Field "login" must not be empty');
     expect(createUserResponse_03.errorsMessages[0].field).toBe('login');
-    expect(createUserResponse_03.errorsMessages[0].message).toBe('Field "login" is too short or too long');
+    expect(createUserResponse_03.errorsMessages[0].message).toBe('Field "login" must be between 3 and 10 characters');
     expect(createUserResponse_04.errorsMessages[0].field).toBe('login');
 
     expect(createUserResponse_04.errorsMessages[0].message).toBe(
@@ -147,49 +155,61 @@ describe('Users API validation', () => {
     );
 
     expect(createUserResponse_05.errorsMessages[0].field).toBe('login');
-    expect(createUserResponse_05.errorsMessages[0].message).toBe('Field "login" is too short or too long');
+    expect(createUserResponse_05.errorsMessages[0].message).toBe('Field "login" must be between 3 and 10 characters');
     expect(createUserResponse_06.errorsMessages[0].field).toBe('login');
     expect(createUserResponse_06.errorsMessages[0].message).toBe('Field "login" must be a string');
     expect(createUserResponse_07.errorsMessages[0].field).toBe('password');
-    expect(createUserResponse_07.errorsMessages[0].message).toBe('Field "password" is too short or too long');
+    expect(createUserResponse_07.errorsMessages[0].message).toBe('Field "password" must not be empty');
     expect(createUserResponse_08.errorsMessages[0].field).toBe('password');
-    expect(createUserResponse_08.errorsMessages[0].message).toBe('Field "password" is too short or too long');
+    expect(createUserResponse_08.errorsMessages[0].message).toBe('Field "password" must not be empty');
     expect(createUserResponse_09.errorsMessages[0].field).toBe('password');
-    expect(createUserResponse_09.errorsMessages[0].message).toBe('Field "password" is too short or too long');
+
+    expect(createUserResponse_09.errorsMessages[0].message).toBe(
+      'Field \"password\" must be between 6 and 20 characters'
+    );
+
     expect(createUserResponse_10.errorsMessages[0].field).toBe('password');
-    expect(createUserResponse_10.errorsMessages[0].message).toBe('Field "password" is too short or too long');
+
+    expect(createUserResponse_10.errorsMessages[0].message).toBe(
+      'Field \"password\" must be between 6 and 20 characters'
+    );
+
     expect(createUserResponse_11.errorsMessages[0].field).toBe('password');
-    expect(createUserResponse_11.errorsMessages[0].message).toBe('Field "password" is too short or too long');
+
+    expect(createUserResponse_11.errorsMessages[0].message).toBe(
+      'Field \"password\" must be between 6 and 20 characters'
+    );
+
     expect(createUserResponse_12.errorsMessages[0].field).toBe('password');
     expect(createUserResponse_12.errorsMessages[0].message).toBe('Field "password" must be a string');
     expect(createUserResponse_13.errorsMessages[0].field).toBe('email');
-    expect(createUserResponse_13.errorsMessages[0].message).toBe('Field "email" has wrong format');
+    expect(createUserResponse_13.errorsMessages[0].message).toBe('Field "email" must not be empty');
     expect(createUserResponse_14.errorsMessages[0].field).toBe('email');
-    expect(createUserResponse_14.errorsMessages[0].message).toBe('Field "email" has wrong format');
+    expect(createUserResponse_14.errorsMessages[0].message).toBe('Field "email" must not be empty');
     expect(createUserResponse_15.errorsMessages[0].field).toBe('email');
-    expect(createUserResponse_15.errorsMessages[0].message).toBe('Field "email" has wrong format');
+    expect(createUserResponse_15.errorsMessages[0].message).toBe('Field "email" is invalid');
     expect(createUserResponse_16.errorsMessages[0].field).toBe('email');
-    expect(createUserResponse_16.errorsMessages[0].message).toBe('Field "email" has wrong format');
+    expect(createUserResponse_16.errorsMessages[0].message).toBe('Field "email" is invalid');
     expect(createUserResponse_17.errorsMessages[0].field).toBe('email');
     expect(createUserResponse_17.errorsMessages[0].message).toBe('Field "email" must be a string');
   });
 
-  it('❌ 005 should not create a user when non-unique login/email passed; POST /api/users', async () => {
-    const correctCreateUserData: CreateUserInputDTO = {
+  it('❌ 005 should not create a user when a non-unique login/email passed; POST /api/users', async () => {
+    const validCreateUserData: CreateUserInputDTO = {
       login: 'user01',
       password: 'qwe123ZXC456',
       email: 'user01@example.com',
     };
 
-    const incorrectCreateUserData_01: CreateUserInputDTO = { ...correctCreateUserData, email: 'user02@example.com' };
-    const incorrectCreateUserData_02: CreateUserInputDTO = { ...correctCreateUserData, login: 'user03' };
-    const createdUser: UserOutputDTO = await createUser(app, correctCreateUserData);
+    const invalidCreateUserData_01: CreateUserInputDTO = { ...validCreateUserData, email: 'user02@example.com' };
+    const invalidCreateUserData_02: CreateUserInputDTO = { ...validCreateUserData, login: 'user03' };
+    const createdUser: UserOutputDTO = await createUser(app, validCreateUserData);
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    const createUserResponse_01: any = await createUser(app, incorrectCreateUserData_01, testStatus);
-    const createUserResponse_02: any = await createUser(app, incorrectCreateUserData_02, testStatus);
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
+    const createUserResponse_01: any = await createUser(app, invalidCreateUserData_01, testStatus);
+    const createUserResponse_02: any = await createUser(app, invalidCreateUserData_02, testStatus);
 
+    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
     expect(getUsersListResponse.items).toBeInstanceOf(Array);
     expect(getUsersListResponse.items.length).toBe(1);
     expect(getUsersListResponse.totalCount).toBe(1);
@@ -205,35 +225,32 @@ describe('Users API validation', () => {
     const createdUserId: string = createdUser.id;
 
     await deleteUserById(app, createdUserId, HttpStatuses.Unauthorized_401, 'token');
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
 
+    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
     expect(getUsersListResponse.items).toBeInstanceOf(Array);
     expect(getUsersListResponse.items.length).toBe(1);
     expect(getUsersListResponse.totalCount).toBe(1);
     expect(getUsersListResponse.items[0]).toEqual(createdUser);
   });
 
-  it('❌ 007 should not delete a user by incorrect ID; DELETE /api/users/:id', async () => {
-    const incorrectUserId_01: string = 'ABC';
-    const incorrectUserId_02: number = 2;
-    const incorrectUserId_03: null = null;
+  it('❌ 007 should not delete a user by invalid ID; DELETE /api/users/:id', async () => {
     const createdUser: UserOutputDTO = await createUser(app);
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    const deleteUserByIdResponse_01: any = await deleteUserById(app, incorrectUserId_01, testStatus);
-    const deleteUserByIdResponse_02: any = await deleteUserById(app, incorrectUserId_02, testStatus);
-    const deleteUserByIdResponse_03: any = await deleteUserById(app, incorrectUserId_03, testStatus);
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
+    const deleteUserByIdResponse_01: any = await deleteUserById(app, invalidUserIds.id_01, testStatus);
+    const deleteUserByIdResponse_02: any = await deleteUserById(app, invalidUserIds.id_02, testStatus);
+    const deleteUserByIdResponse_03: any = await deleteUserById(app, invalidUserIds.id_03, testStatus);
 
+    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
     expect(getUsersListResponse.items).toBeInstanceOf(Array);
     expect(getUsersListResponse.items.length).toBe(1);
     expect(getUsersListResponse.totalCount).toBe(1);
     expect(getUsersListResponse.items[0]).toEqual(createdUser);
     expect(deleteUserByIdResponse_01.errorsMessages[0].field).toBe('id');
-    expect(deleteUserByIdResponse_01.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(deleteUserByIdResponse_01.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
     expect(deleteUserByIdResponse_02.errorsMessages[0].field).toBe('id');
-    expect(deleteUserByIdResponse_03.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(deleteUserByIdResponse_03.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
     expect(deleteUserByIdResponse_03.errorsMessages[0].field).toBe('id');
-    expect(deleteUserByIdResponse_03.errorsMessages[0].message).toBe('Field "id" has incorrect format of ObjectId');
+    expect(deleteUserByIdResponse_03.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
   });
 });

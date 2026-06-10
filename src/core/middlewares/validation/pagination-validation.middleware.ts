@@ -37,26 +37,26 @@ export const paginationValidationMiddleware = <T extends string>(sortFieldsEnum:
       /*Подставляем дефолтное значение, если параметр в запросе отсутствует.*/
       .default(SETTINGS.DEFAULT_PAGINATION_PAGE_NUMBER)
       .isInt({ min: 1 })
-      .withMessage('Page number must be a positive integer')
+      .withMessage('Field "pageNumber" must be a positive integer')
       /*Преобразовываем строку в целое число.*/
       .toInt(),
 
     query('pageSize')
       .default(SETTINGS.DEFAULT_PAGINATION_PAGE_SIZE)
       .isInt({ min: 1, max: 100 })
-      .withMessage('Page size must be between 1 and 100')
+      .withMessage('Field "pageSize" must be between 1 and 100 characters')
       .toInt(),
 
     query('sortBy')
       .default(Object.values(sortFieldsEnum)[0])
       /*Проверяем, что указанный query-параметр "sortBy", входит в список полей, по которым разрешена сортировка.*/
       .isIn(allowedSortFields)
-      .withMessage(`Invalid sort field. Allowed values: ${allowedSortFields.join(', ')}`),
+      .withMessage(`Field "sortBy" must be: ${allowedSortFields.join(', ')}`),
 
     query('sortDirection')
       .default(SETTINGS.DEFAULT_PAGINATION_SORT_DIRECTION)
       .isIn(Object.values(SortDirection))
-      .withMessage(`Sort direction must be one of: ${Object.values(SortDirection).join(', ')}`),
+      .withMessage(`Field "sortDirection" must be: ${Object.values(SortDirection).join(', ')}`),
 
     // /api/blogs?pageSize=5&pageNumber=1&searchNameTerm=Tim&sortDirection=asc&sortBy=name
     query('searchNameTerm').optional(),

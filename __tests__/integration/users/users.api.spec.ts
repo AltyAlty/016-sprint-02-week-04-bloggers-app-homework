@@ -17,6 +17,8 @@ import { loginUser } from '../../utils/auth/login-user';
 import { getPostById } from '../../utils/posts/get-post-by-id';
 import { getCommentsListByPostId } from '../../utils/posts/get-comments-list-by-post-id';
 import { getCommentById } from '../../utils/comments/get-comment-by-id';
+import { validUserData, validUsersPaginationSettings } from '../../test-data/test-data';
+import { PaginatedCommentsListOutputDTO } from '../../../src/comments/routes/output-dto/paginated-comments-list.output-dto';
 
 describe('Users API', () => {
   // const app = doBeforeTests();
@@ -24,8 +26,8 @@ describe('Users API', () => {
 
   it('✅ 001 should create a user; POST /api/users', async () => {
     const createdUser: UserOutputDTO = await createUser(app);
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
 
+    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
     expect(getUsersListResponse.items).toBeInstanceOf(Array);
     expect(getUsersListResponse.items.length).toBe(1);
     expect(getUsersListResponse.totalCount).toBe(1);
@@ -42,28 +44,16 @@ describe('Users API', () => {
     expect(getUsersListResponse.totalCount).toBe(2);
   });
 
-  it('✅ 003 should return a list of users when correct pagination settings passed; GET /api/users', async () => {
-    const pageSize: number = 5;
-    const pageNumber: number = 1;
-    const searchLoginTerm: string = 'i';
-    const searchEmailTerm: string = 'abc';
-    const sortDirection: string = 'asc';
-    const sortBy: string = 'login';
-    const url: string = `${SETTINGS.USERS_PATH}?pageSize=${pageSize}&pageNumber=${pageNumber}&searchLoginTerm=${searchLoginTerm}&searchEmailTerm=${searchEmailTerm}&sortDirection=${sortDirection}&sortBy=${sortBy}`;
-    const userData_01: { login: string; email: string } = { login: 'John', email: 'moon@example.com' };
-    const userData_02: { login: string; email: string } = { login: 'Abby', email: 'earth@example.com' };
-    const userData_03: { login: string; email: string } = { login: 'Mike', email: 'pluto@example.com' };
-    const userData_04: { login: string; email: string } = { login: 'Jim', email: 'mercury@example.abc' };
-    const userData_05: { login: string; email: string } = { login: 'Kate', email: 'venus@example.com' };
-    const userData_06: { login: string; email: string } = { login: 'Billy', email: 'satrun@example.abc' };
+  it('✅ 003 should return a list of users when valid pagination settings passed; GET /api/users', async () => {
+    const url: string = `${SETTINGS.USERS_PATH}?pageSize=${validUsersPaginationSettings.pageSize}&pageNumber=${validUsersPaginationSettings.pageNumber}&searchLoginTerm=${validUsersPaginationSettings.searchLoginTerm}&searchEmailTerm=${validUsersPaginationSettings.searchEmailTerm}&sortDirection=${validUsersPaginationSettings.sortDirection}&sortBy=${validUsersPaginationSettings.sortBy}`;
 
     await Promise.all([
-      createUser(app, userData_01),
-      createUser(app, userData_02),
-      createUser(app, userData_03),
-      createUser(app, userData_04),
-      createUser(app, userData_05),
-      createUser(app, userData_06),
+      createUser(app, validUserData.data_01),
+      createUser(app, validUserData.data_02),
+      createUser(app, validUserData.data_03),
+      createUser(app, validUserData.data_04),
+      createUser(app, validUserData.data_05),
+      createUser(app, validUserData.data_06),
     ]);
 
     const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app, url);
@@ -71,9 +61,9 @@ describe('Users API', () => {
     expect(getUsersListResponse.items).toBeInstanceOf(Array);
     expect(getUsersListResponse.items.length).toBe(3);
     expect(getUsersListResponse.totalCount).toBe(3);
-    expect(getUsersListResponse.items[0].login).toBe(userData_06.login);
-    expect(getUsersListResponse.items[1].login).toBe(userData_04.login);
-    expect(getUsersListResponse.items[2].login).toBe(userData_03.login);
+    expect(getUsersListResponse.items[0].login).toBe(validUserData.data_06.login);
+    expect(getUsersListResponse.items[1].login).toBe(validUserData.data_04.login);
+    expect(getUsersListResponse.items[2].login).toBe(validUserData.data_03.login);
   });
 
   it('✅ 004 should delete a user by ID; DELETE /api/users/:id', async () => {
@@ -81,8 +71,8 @@ describe('Users API', () => {
     const createdUserId: string = createdUser.id;
 
     await deleteUserById(app, createdUserId);
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
 
+    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
     expect(getUsersListResponse.items).toBeInstanceOf(Array);
     expect(getUsersListResponse.items.length).toBe(0);
     expect(getUsersListResponse.totalCount).toBe(0);
@@ -107,15 +97,20 @@ describe('Users API', () => {
     const testStatus: HttpStatuses = HttpStatuses.NotFound_404;
 
     await deleteUserById(app, createdUserId);
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    await getPostById(app, createdPostId);
-    const getCommentsListByPostIdResponse = await getCommentsListByPostId(app, createdPostId);
-    await getCommentById(app, createdCommentId_01, testStatus);
-    await getCommentById(app, createdCommentId_02, testStatus);
 
+    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
     expect(getUsersListResponse.items).toBeInstanceOf(Array);
     expect(getUsersListResponse.items.length).toBe(0);
     expect(getUsersListResponse.totalCount).toBe(0);
+    await getPostById(app, createdPostId);
+    await getCommentById(app, createdCommentId_01, testStatus);
+    await getCommentById(app, createdCommentId_02, testStatus);
+
+    const getCommentsListByPostIdResponse: PaginatedCommentsListOutputDTO = await getCommentsListByPostId(
+      app,
+      createdPostId
+    );
+
     expect(getCommentsListByPostIdResponse.items).toBeInstanceOf(Array);
     expect(getCommentsListByPostIdResponse.items.length).toBe(0);
     expect(getCommentsListByPostIdResponse.totalCount).toBe(0);

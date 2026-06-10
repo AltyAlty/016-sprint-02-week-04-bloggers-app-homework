@@ -20,6 +20,8 @@ import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-u
 import { getCommentById } from '../../utils/comments/get-comment-by-id';
 import { getCommentsListByPostId } from '../../utils/posts/get-comments-list-by-post-id';
 import { PaginatedCommentsListOutputDTO } from '../../../src/comments/routes/output-dto/paginated-comments-list.output-dto';
+import { validCommentsPaginationSettings, validPostsPaginationSettings } from '../../test-data/test-data';
+import { UserOutputDTO } from '../../../src/users/routes/output-dto/user.output-dto';
 
 describe('Posts API', () => {
   // const app = doBeforeTests();
@@ -27,9 +29,9 @@ describe('Posts API', () => {
 
   it('✅ 001 should create a post; POST /api/posts', async () => {
     const createdPost: PostOutputDTO = await createPost(app);
+
     const createdPostId: string = createdPost.id;
     const getPostByIdResponse: PostOutputDTO = await getPostById(app, createdPostId);
-
     expect(getPostByIdResponse).toEqual(createdPost);
   });
 
@@ -52,12 +54,8 @@ describe('Posts API', () => {
     expect(getPostsListResponse.totalCount).toBe(2);
   });
 
-  it('✅ 004 should return a list of posts when correct pagination settings passed; GET /api/posts', async () => {
-    const pageSize: number = 5;
-    const pageNumber: number = 1;
-    const sortDirection: string = 'asc';
-    const sortBy: string = 'title';
-    const url: string = `${SETTINGS.POSTS_PATH}?pageSize=${pageSize}&pageNumber=${pageNumber}&sortDirection=${sortDirection}&sortBy=${sortBy}`;
+  it('✅ 004 should return a list of posts when valid pagination settings passed; GET /api/posts', async () => {
+    const url: string = `${SETTINGS.POSTS_PATH}?pageSize=${validPostsPaginationSettings.pageSize}&pageNumber=${validPostsPaginationSettings.pageNumber}&sortDirection=${validPostsPaginationSettings.sortDirection}&sortBy=${validPostsPaginationSettings.sortBy}`;
 
     await Promise.all([
       createPost(app),
@@ -82,6 +80,7 @@ describe('Posts API', () => {
     const updatePostData: UpdatePostInputDTO = getUpdatePostInputDTO(createdPostBlogId);
 
     await updatePostById(app, createdPostId, createdPostBlogId, updatePostData);
+
     const getPostByIdResponse: PostOutputDTO = await getPostById(app, createdPostId);
 
     expect(getPostByIdResponse).toEqual({
@@ -100,6 +99,7 @@ describe('Posts API', () => {
     const createdPostId: string = createdPost.id;
 
     await deletePostById(app, createdPostId);
+
     await getPostById(app, createdPostId, HttpStatuses.NotFound_404);
   });
 
@@ -121,6 +121,7 @@ describe('Posts API', () => {
     const testStatus: HttpStatuses = HttpStatuses.NotFound_404;
 
     await deletePostById(app, createdPostId);
+
     await getPostById(app, createdPostId, testStatus);
     await getCommentsListByPostId(app, createdPostId, undefined, testStatus);
     await getCommentById(app, createdCommentId_01, testStatus);
@@ -131,7 +132,7 @@ describe('Posts API', () => {
     const createdPost: PostOutputDTO = await createPost(app);
     const createdPostId: string = createdPost.id;
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
-    const createdUser = await createUser(app, createUserData);
+    const createdUser: UserOutputDTO = await createUser(app, createUserData);
 
     const accessToken: string = await loginUser(app, {
       loginOrEmail: createUserData.login,
@@ -139,11 +140,10 @@ describe('Posts API', () => {
     });
 
     const createdComment: CommentOutputDTO = await createCommentInPost(app, createdPostId, accessToken);
-    const createdCommentId = createdComment.id;
-    const getCommentByIdResponse: CommentOutputDTO = await getCommentById(app, createdCommentId);
 
+    const createdCommentId: string = createdComment.id;
+    const getCommentByIdResponse: CommentOutputDTO = await getCommentById(app, createdCommentId);
     expect(getCommentByIdResponse).toEqual(createdComment);
-    expect(getCommentByIdResponse.id).toBe(createdCommentId);
     expect(getCommentByIdResponse.commentatorInfo.userId).toBe(createdUser.id);
     expect(getCommentByIdResponse.commentatorInfo.userLogin).toBe(createdUser.login);
   });
@@ -174,14 +174,10 @@ describe('Posts API', () => {
     expect(getCommentsListByPostIdResponse.totalCount).toBe(2);
   });
 
-  it('✅ 010 should return a list of comments for a post by ID when correct pagination settings passed; GET /api/posts/:postId/comments', async () => {
-    const pageSize: number = 5;
-    const pageNumber: number = 1;
-    const sortDirection: string = 'asc';
-    const sortBy: string = 'content';
+  it('✅ 010 should return a list of comments for a post by ID when valid pagination settings passed; GET /api/posts/:postId/comments', async () => {
     const createdPost: PostOutputDTO = await createPost(app);
     const createdPostId: string = createdPost.id;
-    const url: string = `${SETTINGS.POSTS_PATH}/${createdPostId}/comments?pageSize=${pageSize}&pageNumber=${pageNumber}&sortDirection=${sortDirection}&sortBy=${sortBy}`;
+    const url: string = `${SETTINGS.POSTS_PATH}/${createdPostId}/comments?pageSize=${validCommentsPaginationSettings.pageSize}&pageNumber=${validCommentsPaginationSettings.pageNumber}&sortDirection=${validCommentsPaginationSettings.sortDirection}&sortBy=${validCommentsPaginationSettings.sortBy}`;
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     await createUser(app, createUserData);
 

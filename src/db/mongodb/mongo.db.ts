@@ -60,6 +60,7 @@ export const db = {
         this.postsCollection.deleteMany(),
         this.commentsCollection.deleteMany(),
         this.usersCollection.deleteMany(),
+        this.refreshTokensCollection.deleteMany(),
       ]);
     } catch (error: unknown) {
       console.error(`❌ Error while dropping DB: ${error}`);
