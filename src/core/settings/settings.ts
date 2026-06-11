@@ -66,6 +66,7 @@ export const SETTINGS = {
   RT_SECRET: process.env.RT_SECRET,
   RT_TIME: process.env.RT_TIME,
   RT_TIME_DATE_FNS: { seconds: Number(process.env.RT_TIME_DATE_FNS) },
+  RT_TTL: Number(process.env.RT_TTL),
 
   EMAIL: process.env.EMAIL,
   EMAIL_PASS: process.env.EMAIL_PASS,
