@@ -13,7 +13,7 @@ import { createCommentInPost } from '../../utils/posts/create-comment-in-post';
 import { HttpStatuses } from '../../../src/core/types/http-statuses';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
 import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
-import { loginUser } from '../../utils/auth/login-user';
+import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token';
 import { getPostById } from '../../utils/posts/get-post-by-id';
 import { getCommentsListByPostId } from '../../utils/posts/get-comments-list-by-post-id';
 import { getCommentById } from '../../utils/comments/get-comment-by-id';
@@ -85,7 +85,7 @@ describe('Users API', () => {
     const createdUser: UserOutputDTO = await createUser(app, createUserData);
     const createdUserId: string = createdUser.id;
 
-    const accessToken: string = await loginUser(app, {
+    const accessToken: string = await loginUserReturnAccessToken(app, {
       loginOrEmail: createUserData.login,
       password: createUserData.password,
     });

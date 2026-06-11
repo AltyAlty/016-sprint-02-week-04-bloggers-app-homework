@@ -11,7 +11,7 @@ export const bcryptAdapter = {
     return bcrypt.hash(password, salt);
   },
 
-  /*Метод "checkPassword()" для проверки подлинности пароля по хэшу.*/
+  /*Метод "checkPassword()" для проверки валидности пароля по хэшу.*/
   async checkPassword(password: string, hash: string): Promise<boolean> {
     return bcrypt.compare(password, hash);
   },

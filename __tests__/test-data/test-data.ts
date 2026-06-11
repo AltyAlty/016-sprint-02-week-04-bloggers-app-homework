@@ -205,6 +205,17 @@ export const invalidAccessTokens = {
   AT_08: {},
 };
 
+export const invalidRefreshTokens = {
+  RT_01: '',
+  RT_02: '   ',
+  RT_03: 'token',
+  RT_04: 2,
+  RT_05: null,
+  RT_06: undefined,
+  RT_07: [],
+  RT_08: {},
+};
+
 export const invalidConfirmationCodes = {
   code_01: '',
   code_02: '   ',

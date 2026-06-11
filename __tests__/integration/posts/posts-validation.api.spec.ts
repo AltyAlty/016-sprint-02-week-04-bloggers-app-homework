@@ -7,7 +7,7 @@ import { BlogOutputDTO } from '../../../src/blogs/routes/output-dto/blog.output-
 import { PostOutputDTO } from '../../../src/posts/routes/output-dto/post.output-dto';
 import { getPostById } from '../../utils/posts/get-post-by-id';
 import { createUser } from '../../utils/users/create-user';
-import { loginUser } from '../../utils/auth/login-user';
+import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token';
 import { createCommentInPost } from '../../utils/posts/create-comment-in-post';
 import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
 import { getPostsList } from '../../utils/posts/get-posts-list';
@@ -530,7 +530,7 @@ describe('Posts API validation', () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     await createUser(app, createUserData);
 
-    const accessToken: string = await loginUser(app, {
+    const accessToken: string = await loginUserReturnAccessToken(app, {
       loginOrEmail: createUserData.login,
       password: createUserData.password,
     });
@@ -593,7 +593,7 @@ describe('Posts API validation', () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     await createUser(app, createUserData);
 
-    const accessToken: string = await loginUser(app, {
+    const accessToken: string = await loginUserReturnAccessToken(app, {
       loginOrEmail: createUserData.login,
       password: createUserData.password,
     });
@@ -728,7 +728,7 @@ describe('Posts API validation', () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     await createUser(app, createUserData);
 
-    const accessToken: string = await loginUser(app, {
+    const accessToken: string = await loginUserReturnAccessToken(app, {
       loginOrEmail: createUserData.login,
       password: createUserData.password,
     });
@@ -797,7 +797,7 @@ describe('Posts API validation', () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     await createUser(app, createUserData);
 
-    const accessToken: string = await loginUser(app, {
+    const accessToken: string = await loginUserReturnAccessToken(app, {
       loginOrEmail: createUserData.login,
       password: createUserData.password,
     });

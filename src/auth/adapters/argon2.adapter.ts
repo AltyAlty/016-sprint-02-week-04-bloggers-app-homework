@@ -15,7 +15,7 @@ export const argon2Adapter = {
     });
   },
 
-  /*Метод "checkPassword()" для проверки подлинности пароля по хэшу.*/
+  /*Метод "checkPassword()" для проверки валидности пароля по хэшу.*/
   async checkPassword(password: string, hash: string): Promise<boolean> {
     return argon2.verify(hash, password);
   },

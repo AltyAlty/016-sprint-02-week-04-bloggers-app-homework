@@ -18,7 +18,7 @@ import { createPost } from '../../utils/posts/create-post';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
 import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
 import { createUser } from '../../utils/users/create-user';
-import { loginUser } from '../../utils/auth/login-user';
+import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token';
 import { CommentOutputDTO } from '../../../src/comments/routes/output-dto/comment.output-dto';
 import { createCommentInPost } from '../../utils/posts/create-comment-in-post';
 import { getCommentsListByPostId } from '../../utils/posts/get-comments-list-by-post-id';
@@ -139,7 +139,7 @@ describe('Blogs API', () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     await createUser(app, createUserData);
 
-    const accessToken: string = await loginUser(app, {
+    const accessToken: string = await loginUserReturnAccessToken(app, {
       loginOrEmail: createUserData.login,
       password: createUserData.password,
     });

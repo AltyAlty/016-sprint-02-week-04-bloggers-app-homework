@@ -5,7 +5,7 @@ import { SETTINGS } from '../../../src/core/settings/settings';
 import { HttpStatuses } from '../../../src/core/types/http-statuses';
 import request from 'supertest';
 
-export const loginUser = async (
+export const loginUserReturnAccessToken = async (
   app: Express,
   loginDataDTO?: LoginDataInputDTO | any,
   expectedStatus?: HttpStatuses

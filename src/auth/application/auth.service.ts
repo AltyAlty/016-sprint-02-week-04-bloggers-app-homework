@@ -70,14 +70,14 @@ export const authService = {
       };
     }
 
-    /*Если пользователь был найден, то просим адаптер "argon2Adapter" проверить подлинность пароля.*/
-    const isPasswordCorrect: boolean = await argon2Adapter.checkPassword(
+    /*Если пользователь был найден, то просим адаптер "argon2Adapter" проверить валидность пароля.*/
+    const isPasswordValid: boolean = await argon2Adapter.checkPassword(
       password,
       userResult.data!.userOutputWithPasswordHash.passwordHash
     );
 
-    /*Если пароль не корректный, то возвращаем ResultObject с информацией об этом.*/
-    if (!isPasswordCorrect) {
+    /*Если пароль не валидный, то возвращаем ResultObject с информацией об этом.*/
+    if (!isPasswordValid) {
       return {
         status: ResultStatuses.Unauthorized,
         data: null,
