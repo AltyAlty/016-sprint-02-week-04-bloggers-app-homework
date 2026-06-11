@@ -71,5 +71,5 @@ export const SETTINGS = {
   EMAIL: process.env.EMAIL,
   EMAIL_PASS: process.env.EMAIL_PASS,
   EMAIL_APP_PASS: process.env.EMAIL_APP_PASS,
-  DEFAULT_CODE_EXPIRATION_TIME: { minutes: 30 },
+  DEFAULT_CODE_EXPIRATION_TIME: { minutes: Number(process.env.DEFAULT_CODE_EXPIRATION_TIME) },
 };
