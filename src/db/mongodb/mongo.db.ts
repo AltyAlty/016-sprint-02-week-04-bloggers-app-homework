@@ -34,6 +34,8 @@ export const db = {
       this.commentsCollection = this.db.collection<CommentType>(SETTINGS.COMMENTS_COLLECTION_NAME);
       this.usersCollection = this.db.collection<UserType>(SETTINGS.USERS_COLLECTION_NAME);
       this.refreshTokensCollection = this.db.collection<RefreshTokenType>(SETTINGS.REFRESH_TOKENS_COLLECTION_NAME);
+      /*Добавляем TTL в размере 7 дней для RT в БД.*/
+      await this.refreshTokensCollection.createIndex({ createdAt: 1 }, { expireAfterSeconds: 604800 });
       /*Присоединяем клиента для MongoDB к серверу и проверяем соединение.*/
       await this.client.connect();
       await this.db.command({ ping: 1 });

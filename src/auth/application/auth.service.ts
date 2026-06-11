@@ -44,6 +44,7 @@ export const authService = {
       token: refreshToken,
       expirationDate: add(new Date(), SETTINGS.RT_TIME_DATE_FNS as { seconds: number }),
       blacklisted: false,
+      createdAt: new Date(),
     });
 
     /*Возвращаем ResultObject с AT и RT.*/
@@ -198,6 +199,7 @@ export const authService = {
       token: refreshToken,
       expirationDate: add(new Date(), SETTINGS.RT_TIME_DATE_FNS as { seconds: number }),
       blacklisted: false,
+      createdAt: new Date(),
     });
 
     /*Возвращаем ResultObject с AT и RT.*/
