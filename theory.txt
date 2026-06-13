@@ -1065,7 +1065,7 @@ XSS-атаки.
 8.10 "/src/users/routes/handlers/" - функции-обработчики для роутера для работы с пользователями.
 8.11 "/src/users/routes/input-dto/" - input DTO для пользователей.
 8.12 "/src/users/routes/output-dto/" - output DTO для пользователей.
-8.12 "/src/users/validation/user-input-validation.middlewares.ts" - валидационные middlewares для входных данных при
+8.13 "/src/users/validation/user-input-validation.middlewares.ts" - валидационные middlewares для входных данных при
 работе пользователями.
 
 9. "/__tests__/" - код, связанный с тестированием приложения.
