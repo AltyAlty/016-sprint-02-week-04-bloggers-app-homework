@@ -12,6 +12,7 @@ import { EmailConfirmationType } from '../../users/application/types/user.type';
 import { add } from 'date-fns/add';
 import { SETTINGS } from '../../core/settings/settings';
 import { authRepository } from '../repositories/auth.repository';
+import { RefreshTokenDBType } from '../repositories/types/refresh-token-db.type';
 
 /*Сервис "authService" для работы с аутентификацией.*/
 export const authService = {
@@ -38,6 +39,19 @@ export const authService = {
       SETTINGS.RT_SECRET!,
       SETTINGS.RT_TIME!
     );
+
+    /*Просим репозиторий "authRepository" найти созданный RT в БД.*/
+    const refreshTokenDB: RefreshTokenDBType | null = await authRepository.findRT(refreshToken);
+
+    /*Если созданный RT оказался копией, то возвращаем ResultObject с информацией об этом.*/
+    if (refreshTokenDB) {
+      return {
+        status: ResultStatuses.BadRequest,
+        data: null,
+        errorMessage: 'Bad Request',
+        extensions: [{ field: 'refreshToken', message: 'Concurrent token creation detected. Please retry' }],
+      };
+    }
 
     /*Просим репозиторий "authRepository" добавить RT в БД.*/
     await authRepository.createRefreshToken({
@@ -186,13 +200,26 @@ export const authService = {
   async createAccessAndRefreshTokens(
     currentRefreshToken: string,
     userId: string
-  ): Promise<Result<{ accessToken: string; refreshToken: string }>> {
+  ): Promise<Result<{ accessToken: string; refreshToken: string } | null>> {
     /*Просим репозиторий "authRepository" добавить текущий RT черный список в БД.*/
     await authRepository.blacklistRT(currentRefreshToken);
     /*Просим адаптер "jwtAdapter" создать AT.*/
     const accessToken: string = await jwtAdapter.createToken(userId, SETTINGS.AT_SECRET!, SETTINGS.AT_TIME!);
     /*Просим адаптер "jwtAdapter" создать RT.*/
     const refreshToken: string = await jwtAdapter.createToken(userId, SETTINGS.RT_SECRET!, SETTINGS.RT_TIME!);
+
+    /*Просим репозиторий "authRepository" найти созданный RT в БД.*/
+    const refreshTokenDB: RefreshTokenDBType | null = await authRepository.findRT(refreshToken);
+
+    /*Если созданный RT оказался копией, то возвращаем ResultObject с информацией об этом.*/
+    if (refreshTokenDB) {
+      return {
+        status: ResultStatuses.BadRequest,
+        data: null,
+        errorMessage: 'Bad Request',
+        extensions: [{ field: 'refreshToken', message: 'Concurrent token creation detected. Please retry' }],
+      };
+    }
 
     /*Просим репозиторий "authRepository" добавить RT в БД.*/
     await authRepository.createRefreshToken({

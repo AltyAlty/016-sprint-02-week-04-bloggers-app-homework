@@ -15,94 +15,104 @@ import { refreshAccessAndRefreshTokens } from '../../utils/auth/refresh-access-a
 import { authRepository } from '../../../src/auth/repositories/auth.repository';
 import { RefreshTokenDBType } from '../../../src/auth/repositories/types/refresh-token-db.type';
 import { revokeRefreshToken } from '../../utils/auth/revoke-refresh-token';
+import { delay } from '../../utils/common/delay';
+import { setTimeout } from 'timers/promises';
 
 describe('Auth API', () => {
   // const app = doBeforeTests();
   const app = doBeforeTestsWithMongoMemoryServer();
 
-  it('✅ 001 should authenticate a user when a valid body passed; POST /api/auth/login', async () => {
+  it('✅ 001 should authenticate a user when valid login and password passed; POST /api/auth/login', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
+    const createUserPassword: string = createUserData.password;
+    const createdUser: UserOutputDTO = await createUser(app, createUserData);
+    const createdUserId: string = createdUser.id;
+    const loginUserData: LoginDataInputDTO = { loginOrEmail: createUserLogin, password: createUserPassword };
+
+    const {
+      accessToken,
+      refreshToken,
+      hasHttpOnly,
+      hasSecure,
+      hasPath,
+    }: {
+      accessToken: string;
+      refreshToken: string;
+      hasHttpOnly: boolean;
+      hasSecure: boolean;
+      hasPath: boolean;
+    } = await loginUserReturnAccessAndRefreshTokens(app, loginUserData);
+
+    const decodedAccessToken: { userId: string } | null = await jwtAdapter.verifyToken(
+      accessToken,
+      SETTINGS.AT_SECRET!
+    );
+
+    const decodedRefreshToken: { userId: string } | null = await jwtAdapter.verifyToken(
+      refreshToken,
+      SETTINGS.RT_SECRET!
+    );
+
+    expect(typeof accessToken).toBe('string');
+    expect(typeof refreshToken).toBe('string');
+    expect(accessToken.length).toBeGreaterThan(3);
+    expect(refreshToken.length).toBeGreaterThan(3);
+    expect(hasHttpOnly).toBeTruthy();
+    expect(hasSecure).toBeTruthy();
+    expect(hasPath).toBeTruthy();
+    expect(decodedAccessToken).not.toBeNull();
+    expect(decodedRefreshToken).not.toBeNull();
+    expect(decodedAccessToken!.userId).toBe(createdUserId);
+    expect(decodedRefreshToken!.userId).toBe(createdUserId);
+  });
+
+  it('✅ 002 should authenticate a user when valid email and password passed; POST /api/auth/login', async () => {
+    const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserEmail: string = createUserData.email;
     const createUserPassword: string = createUserData.password;
     const createdUser: UserOutputDTO = await createUser(app, createUserData);
     const createdUserId: string = createdUser.id;
-    const loginUserData_01: LoginDataInputDTO = { loginOrEmail: createUserLogin, password: createUserPassword };
-    const loginUserData_02: LoginDataInputDTO = { loginOrEmail: createUserEmail, password: createUserPassword };
+    const loginUserData: LoginDataInputDTO = { loginOrEmail: createUserEmail, password: createUserPassword };
 
     const {
-      accessToken: accessToken_01,
-      refreshToken: refreshToken_01,
-      hasHttpOnly: hasHttpOnly_01,
-      hasSecure: hasSecure_01,
-      hasPath: hasPath_01,
+      accessToken,
+      refreshToken,
+      hasHttpOnly,
+      hasSecure,
+      hasPath,
     }: {
       accessToken: string;
       refreshToken: string;
       hasHttpOnly: boolean;
       hasSecure: boolean;
       hasPath: boolean;
-    } = await loginUserReturnAccessAndRefreshTokens(app, loginUserData_01);
+    } = await loginUserReturnAccessAndRefreshTokens(app, loginUserData);
 
-    const {
-      accessToken: accessToken_02,
-      refreshToken: refreshToken_02,
-      hasHttpOnly: hasHttpOnly_02,
-      hasSecure: hasSecure_02,
-      hasPath: hasPath_02,
-    }: {
-      accessToken: string;
-      refreshToken: string;
-      hasHttpOnly: boolean;
-      hasSecure: boolean;
-      hasPath: boolean;
-    } = await loginUserReturnAccessAndRefreshTokens(app, loginUserData_02);
-
-    const decodedAccessToken_01: { userId: string } | null = await jwtAdapter.verifyToken(
-      accessToken_01,
+    const decodedAccessToken: { userId: string } | null = await jwtAdapter.verifyToken(
+      accessToken,
       SETTINGS.AT_SECRET!
     );
 
-    const decodedAccessToken_02: { userId: string } | null = await jwtAdapter.verifyToken(
-      accessToken_02,
-      SETTINGS.AT_SECRET!
-    );
-
-    const decodedRefreshToken_01: { userId: string } | null = await jwtAdapter.verifyToken(
-      refreshToken_01,
+    const decodedRefreshToken: { userId: string } | null = await jwtAdapter.verifyToken(
+      refreshToken,
       SETTINGS.RT_SECRET!
     );
 
-    const decodedRefreshToken_02: { userId: string } | null = await jwtAdapter.verifyToken(
-      refreshToken_02,
-      SETTINGS.RT_SECRET!
-    );
-
-    expect(typeof accessToken_01).toBe('string');
-    expect(typeof accessToken_02).toBe('string');
-    expect(typeof refreshToken_01).toBe('string');
-    expect(typeof refreshToken_02).toBe('string');
-    expect(accessToken_01.length).toBeGreaterThan(3);
-    expect(accessToken_02.length).toBeGreaterThan(3);
-    expect(refreshToken_01.length).toBeGreaterThan(3);
-    expect(refreshToken_02.length).toBeGreaterThan(3);
-    expect(hasHttpOnly_01).toBeTruthy();
-    expect(hasSecure_01).toBeTruthy();
-    expect(hasPath_01).toBeTruthy();
-    expect(hasHttpOnly_02).toBeTruthy();
-    expect(hasSecure_02).toBeTruthy();
-    expect(hasPath_02).toBeTruthy();
-    expect(decodedAccessToken_01).not.toBeNull();
-    expect(decodedAccessToken_02).not.toBeNull();
-    expect(decodedRefreshToken_01).not.toBeNull();
-    expect(decodedRefreshToken_02).not.toBeNull();
-    expect(decodedAccessToken_01!.userId).toBe(createdUserId);
-    expect(decodedAccessToken_02!.userId).toBe(createdUserId);
-    expect(decodedRefreshToken_01!.userId).toBe(createdUserId);
-    expect(decodedRefreshToken_02!.userId).toBe(createdUserId);
+    expect(typeof accessToken).toBe('string');
+    expect(typeof refreshToken).toBe('string');
+    expect(accessToken.length).toBeGreaterThan(3);
+    expect(refreshToken.length).toBeGreaterThan(3);
+    expect(hasHttpOnly).toBeTruthy();
+    expect(hasSecure).toBeTruthy();
+    expect(hasPath).toBeTruthy();
+    expect(decodedAccessToken).not.toBeNull();
+    expect(decodedRefreshToken).not.toBeNull();
+    expect(decodedAccessToken!.userId).toBe(createdUserId);
+    expect(decodedRefreshToken!.userId).toBe(createdUserId);
   });
 
-  it('✅ 002 should return user data when a valid access token passed; GET /api/auth/me', async () => {
+  it('✅ 003 should return user data when a valid access token passed; GET /api/auth/me', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
     const createUserEmail: string = createUserData.email;
@@ -120,7 +130,7 @@ describe('Auth API', () => {
     });
   });
 
-  it('✅ 003 should create new AT/RT when a valid refresh token passed; POST /api/auth/refresh-token', async () => {
+  it('✅ 004 should create new AT/RT when a valid refresh token passed; POST /api/auth/refresh-token', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
     const createUserPassword: string = createUserData.password;
@@ -135,6 +145,9 @@ describe('Auth API', () => {
       refreshToken: string;
       refreshTokenCookieString: string;
     } = await loginUserReturnAccessAndRefreshTokens(app, loginUserData);
+
+    await delay(1000);
+    await setTimeout(1000);
 
     const {
       newAccessToken,
@@ -176,7 +189,7 @@ describe('Auth API', () => {
     expect(oldRefreshTokenDB?.blacklisted).toBeTruthy();
   });
 
-  it('✅ 004 should revoke a valid refresh token; POST /api/auth/logout', async () => {
+  it('✅ 005 should revoke a valid refresh token; POST /api/auth/logout', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
     const createUserPassword: string = createUserData.password;

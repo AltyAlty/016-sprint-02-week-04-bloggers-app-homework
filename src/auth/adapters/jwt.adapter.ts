@@ -12,9 +12,6 @@ export const jwtAdapter = {
 
       jwt.sign({ userId }, secret, { expiresIn: time as SignOptions['expiresIn'] }, onSignComplete);
     });
-
-    /*Синхронная версия.*/
-    // return jwt.sign({ userId }, secret, { expiresIn: time as SignOptions['expiresIn'] });
   },
 
   /*Метод "verifyToken()" для верификации JWT.*/
@@ -30,14 +27,21 @@ export const jwtAdapter = {
 
       jwt.verify(token, secret, onVerifyComplete);
     });
+  },
 
-    /*Синхронная версия.*/
-    // try {
-    //   return jwt.verify(token, secret) as { userId: string };
-    // } catch (error) {
-    //   console.error('Token verification error');
-    //   console.log(error);
-    //   return null;
-    // }
+  /*Синхронный метод "createTokenSync()" для создания JWT.*/
+  async createTokenSync(userId: string, secret: string, time: string): Promise<string> {
+    return jwt.sign({ userId }, secret, { expiresIn: time as SignOptions['expiresIn'] });
+  },
+
+  /*Синхронный метод "verifyTokenSync()" для верификации JWT.*/
+  async verifyTokenSync(token: string, secret: string): Promise<{ userId: string } | null> {
+    try {
+      return jwt.verify(token, secret) as { userId: string };
+    } catch (error) {
+      console.error('Token verification error');
+      console.log(error);
+      return null;
+    }
   },
 };

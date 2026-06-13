@@ -961,15 +961,19 @@ XSS-атаки.
 1.3 "/src/auth/adapters/jwt.adapter.ts" - адаптер для работы с библиотекой jsonwebtoken.
 1.4 "/src/auth/adapters/nodemailer.adapter.ts" - адаптер для работы с библиотекой nodemailer.
 1.5 "/src/auth/application/auth.service.ts" - сервис для работы с аутентификацией и авторизацией.
-1.6 "/src/auth/docs/auth.swagger.yml" - документация Swagger для аутентификации и авторизации.
-1.7 "/src/auth/email/email-examples.ts" - шаблоны email.
-1.8 "/src/auth/middlewares/guard-middlewares/access-token.guard-middleware.ts.ts" - middleware для проверки AT.
-1.9 "/src/auth/middlewares/guard-middlewares/basic-auth.guard-middleware.ts" - middleware для basic авторизации.
-1.10 "/src/auth/routes/auth.router.ts" - роутер для работы с аутентификацией и авторизацией.
-1.11 "/src/auth/routes/handlers/" - функции-обработчики для роутера для работы с аутентификацией и авторизацией.
-1.12 "/src/auth/routes/input-dto/" - input DTO для работы с аутентификацией и авторизацией.
-1.13 "/src/auth/routes/output-dto/" - output DTO для работы с аутентификацией и авторизацией.
-1.14 "/src/auth/validation/auth-input-validation.middlewares.ts" - валидационные middlewares для входных данных при
+1.6 "/src/auth/application/types/refresh-token.type.ts" - доменные типы для аутентификации и авторизации.
+1.7 "/src/auth/docs/auth.swagger.yml" - документация Swagger для аутентификации и авторизации.
+1.8 "/src/auth/email/email-examples.ts" - шаблоны email.
+1.9 "/src/auth/middlewares/guard-middlewares/access-token.guard-middleware.ts.ts" - middleware для проверки AT.
+1.10 "/src/auth/middlewares/guard-middlewares/basic-auth.guard-middleware.ts" - middleware для basic авторизации.
+1.11 "/src/auth/middlewares/guard-middlewares/refresh-token.guard-middleware.ts.ts" - middleware для проверки RT.
+1.12 "/src/auth/repositories/auth.repository.ts" - репозиторий для работы с аутентификацией и авторизацией.
+1.13 "/src/auth/repositories/types/refresh-token-db.type.ts" - типы для сущностей в БД для аутентификации и авторизации.
+1.14 "/src/auth/routes/auth.router.ts" - роутер для работы с аутентификацией и авторизацией.
+1.15 "/src/auth/routes/handlers/" - функции-обработчики для роутера для работы с аутентификацией и авторизацией.
+1.16 "/src/auth/routes/input-dto/" - input DTO для работы с аутентификацией и авторизацией.
+1.17 "/src/auth/routes/output-dto/" - output DTO для работы с аутентификацией и авторизацией.
+1.18 "/src/auth/validation/auth-input-validation.middlewares.ts" - валидационные middlewares для входных данных при
 работе с аутентификацией и авторизацией.
 
 2. "/src/blogs/" - код, связанный с блогами.
@@ -1066,4 +1070,6 @@ XSS-атаки.
 
 9. "/__tests__/" - код, связанный с тестированием приложения.
 9.1 "/__tests__/integration/" - интеграционные тесты.
-9.2 "/__tests__/utils/" - утилиты, используемые в тестировании приложения.
+9.2 "/__tests__/test-date/" - данные, используемые в тестировании приложения.
+9.3 "/__tests__/test-doubles/" - моки и шпионы, используемые в тестировании приложения.
+9.4 "/__tests__/utils/" - утилиты, используемые в тестировании приложения.

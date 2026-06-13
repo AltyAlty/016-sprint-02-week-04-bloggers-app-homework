@@ -86,7 +86,20 @@ describe('Auth API validation', () => {
     );
   });
 
-  it('❌ 003 should not return user data without a valid access token; GET /api/auth/me', async () => {
+  it('❌ 003 should not authenticate a user if concurrent token creation has been detected; POST /api/auth/login', async () => {
+    const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
+    const createUserLogin: string = createUserData.login;
+    const createUserEmail: string = createUserData.email;
+    const createUserPassword: string = createUserData.password;
+    await createUser(app, createUserData);
+    const loginUserData_01: LoginDataInputDTO = { loginOrEmail: createUserLogin, password: createUserPassword };
+    const loginUserData_02: LoginDataInputDTO = { loginOrEmail: createUserEmail, password: createUserPassword };
+
+    await loginUserReturnAccessAndRefreshTokens(app, loginUserData_01);
+    await loginUserReturnAccessAndRefreshTokens(app, loginUserData_02, HttpStatuses.BadRequest_400);
+  });
+
+  it('❌ 004 should not return user data without a valid access token; GET /api/auth/me', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
     const createUserEmail: string = createUserData.email;
@@ -114,7 +127,7 @@ describe('Auth API validation', () => {
     });
   });
 
-  it('❌ 004 should not create new AT/RT without a valid refresh token; POST /api/auth/refresh-token', async () => {
+  it('❌ 005 should not create new AT/RT without a valid refresh token; POST /api/auth/refresh-token', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
     const createUserPassword: string = createUserData.password;
@@ -145,7 +158,7 @@ describe('Auth API validation', () => {
     expect(oldRefreshTokenDB?.blacklisted).toBeFalsy();
   });
 
-  it('❌ 005 should not create new AT/RT when a blacklisted refresh token passed; POST /api/auth/refresh-token', async () => {
+  it('❌ 006 should not create new AT/RT when a blacklisted refresh token passed; POST /api/auth/refresh-token', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
     const createUserPassword: string = createUserData.password;
@@ -161,7 +174,20 @@ describe('Auth API validation', () => {
     await refreshAccessAndRefreshTokens(app, undefined, oldRefreshToken, HttpStatuses.Unauthorized_401);
   });
 
-  it('❌ 006 should not revoke an invalid refresh token; POST /api/auth/logout', async () => {
+  it('❌ 007 should not create new AT/RT if concurrent token creation has been detected; POST /api/auth/refresh-token', async () => {
+    const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
+    const createUserLogin: string = createUserData.login;
+    const createUserPassword: string = createUserData.password;
+    await createUser(app, createUserData);
+    const loginUserData: LoginDataInputDTO = { loginOrEmail: createUserLogin, password: createUserPassword };
+
+    const { refreshTokenCookieString }: { refreshTokenCookieString: string } =
+      await loginUserReturnAccessAndRefreshTokens(app, loginUserData);
+
+    await refreshAccessAndRefreshTokens(app, refreshTokenCookieString, undefined, HttpStatuses.BadRequest_400);
+  });
+
+  it('❌ 008 should not revoke an invalid refresh token; POST /api/auth/logout', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
     const createUserPassword: string = createUserData.password;
@@ -192,7 +218,7 @@ describe('Auth API validation', () => {
     expect(oldRefreshTokenDB?.blacklisted).toBeFalsy();
   });
 
-  it('❌ 007 should not revoke a blacklisted refresh token; POST /api/auth/logout', async () => {
+  it('❌ 009 should not revoke a blacklisted refresh token; POST /api/auth/logout', async () => {
     const createUserData: CreateUserInputDTO = getCreateUserInputDTO();
     const createUserLogin: string = createUserData.login;
     const createUserPassword: string = createUserData.password;
