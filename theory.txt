@@ -3,7 +3,7 @@
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 1. Инициализация проекта: pnpm init
-2. Установка всех зависимостей: pnpm install
+2. Установка зависимостей: pnpm install
 3. Установка Express: pnpm add express
 4. Установка TypeScript, Jest, TS-Jest, Supertest, ESLint, Prettier, eslint-config-prettier, eslint-plugin-prettier, nodemon:
 pnpm add -D typescript @types/express jest ts-jest @types/jest @types/node supertest @types/supertest eslint @typescript-eslint/eslint-plugin @typescript-eslint/parser prettier eslint-config-prettier eslint-plugin-prettier nodemon
@@ -449,6 +449,11 @@ SAP HANA, VoltDB, Dragonfly.
 
 14. NewSQL: SQL и модель, близкая к реляционной, с возможностью горизонтального масштабирования. Примеры: CockroachDB,
 Google Spanner, TiDB, YugabyteDB.
+
+/*--------------------------------------------------------------------------------------------------------------------*/
+
+Если нужно работать сразу с несколькими разными БД, то можно использовать СУБД DBeaver и отдельные JDBC драйвера для
+работы с нужными БД.
 
 /*--------------------------------------------------------------------------------------------------------------------*/
 
