@@ -1,21 +1,21 @@
 import 'dotenv/config';
-import { createUser } from '../../utils/users/create-user';
+import { createUser } from '../../utils/users/create-user.test-util';
 import { jwtAdapter } from '../../../src/auth/adapters/jwt.adapter';
-import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
-import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token';
-import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
+import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto.test-util';
+import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token.test-util';
+import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests.test-util';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
 import { LoginDataInputDTO } from '../../../src/auth/routes/input-dto/login-data.input-dto';
 import { UserOutputDTO } from '../../../src/users/routes/output-dto/user.output-dto';
-import { getAuthDataByAccessToken } from '../../utils/auth/get-auth-data-by-access-token';
+import { getAuthDataByAccessToken } from '../../utils/auth/get-auth-data-by-access-token.test-util';
 import { MeOutputDTO } from '../../../src/auth/routes/output-dto/me.output-dto';
 import { SETTINGS } from '../../../src/core/settings/settings';
-import { loginUserReturnAccessAndRefreshTokens } from '../../utils/auth/login-user-return-access-and-refresh-tokens';
-import { refreshAccessAndRefreshTokens } from '../../utils/auth/refresh-access-and-refresh-tokens';
+import { loginUserReturnAccessAndRefreshTokens } from '../../utils/auth/login-user-return-access-and-refresh-tokens.test-util';
+import { refreshAccessAndRefreshTokens } from '../../utils/auth/refresh-access-and-refresh-tokens.test-util';
 import { authRepository } from '../../../src/auth/repositories/auth.repository';
 import { RefreshTokenDBType } from '../../../src/auth/repositories/types/refresh-token-db.type';
-import { revokeRefreshToken } from '../../utils/auth/revoke-refresh-token';
-import { delay } from '../../utils/common/delay';
+import { revokeRefreshToken } from '../../utils/auth/revoke-refresh-token.test-util';
+import { delay } from '../../utils/common/delay.test-util';
 import { setTimeout } from 'timers/promises';
 
 describe('Auth API', () => {

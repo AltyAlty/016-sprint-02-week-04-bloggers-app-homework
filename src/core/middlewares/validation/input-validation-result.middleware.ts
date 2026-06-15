@@ -3,11 +3,11 @@
 import { FieldValidationError, ValidationError, validationResult } from 'express-validator';
 import { NextFunction, Request, Response } from 'express';
 import { HttpStatuses } from '../../types/http-statuses';
-import { ValidationErrorsListOutputDTO } from '../../types/validation/validation-errors-list.output-dto';
+import { ValidationErrorListOutputDTO } from '../../types/validation/validation-error-list.output-dto';
 import { ValidationErrorOutputDTO } from '../../types/validation/validation-error.output-dto';
 
 /*Функция "createErrorMessages()" формирует объект с сообщениями об ошибках валидации, отправляемых клиенту.*/
-export const createErrorMessages = (errors: ValidationErrorOutputDTO[]): ValidationErrorsListOutputDTO => ({
+export const createErrorMessages = (errors: ValidationErrorOutputDTO[]): ValidationErrorListOutputDTO => ({
   errorsMessages: errors,
 });
 

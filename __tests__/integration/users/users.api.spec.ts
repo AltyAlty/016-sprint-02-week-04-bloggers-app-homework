@@ -1,24 +1,24 @@
 import 'dotenv/config';
 import { SETTINGS } from '../../../src/core/settings/settings';
 import { UserOutputDTO } from '../../../src/users/routes/output-dto/user.output-dto';
-import { createUser } from '../../utils/users/create-user';
-import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
-import { getUsersList } from '../../utils/users/get-users-list';
-import { PaginatedUsersListOutputDTO } from '../../../src/users/routes/output-dto/paginated-users-list.output-dto';
-import { deleteUserById } from '../../utils/users/delete-user-by-id';
+import { createUser } from '../../utils/users/create-user.test-util';
+import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests.test-util';
+import { getUserList } from '../../utils/users/get-user-list.test-util';
+import { PaginatedUserListOutputDTO } from '../../../src/users/routes/output-dto/paginated-user-list.output-dto';
+import { deleteUserById } from '../../utils/users/delete-user-by-id.test-util';
 import { PostOutputDTO } from '../../../src/posts/routes/output-dto/post.output-dto';
-import { createPost } from '../../utils/posts/create-post';
+import { createPost } from '../../utils/posts/create-post.test-util';
 import { CommentOutputDTO } from '../../../src/comments/routes/output-dto/comment.output-dto';
-import { createCommentInPost } from '../../utils/posts/create-comment-in-post';
+import { createCommentInPost } from '../../utils/posts/create-comment-in-post.test-util';
 import { HttpStatuses } from '../../../src/core/types/http-statuses';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
-import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
-import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token';
-import { getPostById } from '../../utils/posts/get-post-by-id';
-import { getCommentsListByPostId } from '../../utils/posts/get-comments-list-by-post-id';
-import { getCommentById } from '../../utils/comments/get-comment-by-id';
-import { validUserData, validUsersPaginationSettings } from '../../test-data/test-data';
-import { PaginatedCommentsListOutputDTO } from '../../../src/comments/routes/output-dto/paginated-comments-list.output-dto';
+import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto.test-util';
+import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token.test-util';
+import { getPostById } from '../../utils/posts/get-post-by-id.test-util';
+import { getCommentListByPostId } from '../../utils/posts/get-comment-list-by-post-id.test-util';
+import { getCommentById } from '../../utils/comments/get-comment-by-id.test-util';
+import { PaginatedCommentListOutputDTO } from '../../../src/comments/routes/output-dto/paginated-comment-list.output-dto';
+import { validUserData, validUsersPaginationSettings } from '../../test-data/users.test-data';
 
 describe('Users API', () => {
   // const app = doBeforeTests();
@@ -27,21 +27,21 @@ describe('Users API', () => {
   it('✅ 001 should create a user; POST /api/users', async () => {
     const createdUser: UserOutputDTO = await createUser(app);
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(1);
-    expect(getUsersListResponse.totalCount).toBe(1);
-    expect(getUsersListResponse.items[0]).toEqual(createdUser);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(1);
+    expect(getUserListResponse.totalCount).toBe(1);
+    expect(getUserListResponse.items[0]).toEqual(createdUser);
   });
 
   it('✅ 002 should return a list of users; GET /api/users', async () => {
     await Promise.all([createUser(app), createUser(app)]);
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
 
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(2);
-    expect(getUsersListResponse.totalCount).toBe(2);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(2);
+    expect(getUserListResponse.totalCount).toBe(2);
   });
 
   it('✅ 003 should return a list of users when valid pagination settings passed; GET /api/users', async () => {
@@ -56,14 +56,14 @@ describe('Users API', () => {
       createUser(app, validUserData.data_06),
     ]);
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app, url);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app, url);
 
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(3);
-    expect(getUsersListResponse.totalCount).toBe(3);
-    expect(getUsersListResponse.items[0].login).toBe(validUserData.data_06.login);
-    expect(getUsersListResponse.items[1].login).toBe(validUserData.data_04.login);
-    expect(getUsersListResponse.items[2].login).toBe(validUserData.data_03.login);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(3);
+    expect(getUserListResponse.totalCount).toBe(3);
+    expect(getUserListResponse.items[0].login).toBe(validUserData.data_06.login);
+    expect(getUserListResponse.items[1].login).toBe(validUserData.data_04.login);
+    expect(getUserListResponse.items[2].login).toBe(validUserData.data_03.login);
   });
 
   it('✅ 004 should delete a user by ID; DELETE /api/users/:id', async () => {
@@ -72,10 +72,10 @@ describe('Users API', () => {
 
     await deleteUserById(app, createdUserId);
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(0);
-    expect(getUsersListResponse.totalCount).toBe(0);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(0);
+    expect(getUserListResponse.totalCount).toBe(0);
   });
 
   it('✅ 005 should delete a user with their comments by ID; DELETE /api/users/:id', async () => {
@@ -98,21 +98,21 @@ describe('Users API', () => {
 
     await deleteUserById(app, createdUserId);
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(0);
-    expect(getUsersListResponse.totalCount).toBe(0);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(0);
+    expect(getUserListResponse.totalCount).toBe(0);
     await getPostById(app, createdPostId);
     await getCommentById(app, createdCommentId_01, testStatus);
     await getCommentById(app, createdCommentId_02, testStatus);
 
-    const getCommentsListByPostIdResponse: PaginatedCommentsListOutputDTO = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse: PaginatedCommentListOutputDTO = await getCommentListByPostId(
       app,
       createdPostId
     );
 
-    expect(getCommentsListByPostIdResponse.items).toBeInstanceOf(Array);
-    expect(getCommentsListByPostIdResponse.items.length).toBe(0);
-    expect(getCommentsListByPostIdResponse.totalCount).toBe(0);
+    expect(getCommentListByPostIdResponse.items).toBeInstanceOf(Array);
+    expect(getCommentListByPostIdResponse.items.length).toBe(0);
+    expect(getCommentListByPostIdResponse.totalCount).toBe(0);
   });
 });

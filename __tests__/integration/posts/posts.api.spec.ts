@@ -1,27 +1,28 @@
 import 'dotenv/config';
 import { HttpStatuses } from '../../../src/core/types/http-statuses';
 import { SETTINGS } from '../../../src/core/settings/settings';
-import { createPost } from '../../utils/posts/create-post';
+import { createPost } from '../../utils/posts/create-post.test-util';
 import { PostOutputDTO } from '../../../src/posts/routes/output-dto/post.output-dto';
-import { getPostById } from '../../utils/posts/get-post-by-id';
+import { getPostById } from '../../utils/posts/get-post-by-id.test-util';
 import { UpdatePostInputDTO } from '../../../src/posts/routes/input-dto/update-post.input-dto';
-import { updatePostById } from '../../utils/posts/update-post-by-id';
-import { getUpdatePostInputDTO } from '../../utils/posts/get-update-post-input-dto';
-import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token';
-import { createCommentInPost } from '../../utils/posts/create-comment-in-post';
+import { updatePostById } from '../../utils/posts/update-post-by-id.test-util';
+import { getUpdatePostInputDTO } from '../../utils/posts/get-update-post-input-dto.test-util';
+import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token.test-util';
+import { createCommentInPost } from '../../utils/posts/create-comment-in-post.test-util';
 import { CommentOutputDTO } from '../../../src/comments/routes/output-dto/comment.output-dto';
-import { createUser } from '../../utils/users/create-user';
-import { getPostsList } from '../../utils/posts/get-posts-list';
-import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
-import { PaginatedPostsListOutputDTO } from '../../../src/posts/routes/output-dto/paginated-posts-list.output-dto';
-import { deletePostById } from '../../utils/posts/delete-post-by-id';
-import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
+import { createUser } from '../../utils/users/create-user.test-util';
+import { getPostList } from '../../utils/posts/get-post-list.test-util';
+import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests.test-util';
+import { PaginatedPostListOutputDTO } from '../../../src/posts/routes/output-dto/paginated-post-list.output-dto';
+import { deletePostById } from '../../utils/posts/delete-post-by-id.test-util';
+import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto.test-util';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
-import { getCommentById } from '../../utils/comments/get-comment-by-id';
-import { getCommentsListByPostId } from '../../utils/posts/get-comments-list-by-post-id';
-import { PaginatedCommentsListOutputDTO } from '../../../src/comments/routes/output-dto/paginated-comments-list.output-dto';
-import { validCommentsPaginationSettings, validPostsPaginationSettings } from '../../test-data/test-data';
+import { getCommentById } from '../../utils/comments/get-comment-by-id.test-util';
+import { getCommentListByPostId } from '../../utils/posts/get-comment-list-by-post-id.test-util';
+import { PaginatedCommentListOutputDTO } from '../../../src/comments/routes/output-dto/paginated-comment-list.output-dto';
 import { UserOutputDTO } from '../../../src/users/routes/output-dto/user.output-dto';
+import { validPostsPaginationSettings } from '../../test-data/posts.test-data';
+import { validCommentsPaginationSettings } from '../../test-data/comments.test-data';
 
 describe('Posts API', () => {
   // const app = doBeforeTests();
@@ -47,11 +48,11 @@ describe('Posts API', () => {
   it('✅ 003 should return a list of posts; GET /api/posts', async () => {
     await Promise.all([createPost(app), createPost(app)]);
 
-    const getPostsListResponse: PaginatedPostsListOutputDTO = await getPostsList(app);
+    const getPostListResponse: PaginatedPostListOutputDTO = await getPostList(app);
 
-    expect(getPostsListResponse.items).toBeInstanceOf(Array);
-    expect(getPostsListResponse.items.length).toBe(2);
-    expect(getPostsListResponse.totalCount).toBe(2);
+    expect(getPostListResponse.items).toBeInstanceOf(Array);
+    expect(getPostListResponse.items.length).toBe(2);
+    expect(getPostListResponse.totalCount).toBe(2);
   });
 
   it('✅ 004 should return a list of posts when valid pagination settings passed; GET /api/posts', async () => {
@@ -66,11 +67,11 @@ describe('Posts API', () => {
       createPost(app),
     ]);
 
-    const getPostsListResponse: PaginatedPostsListOutputDTO = await getPostsList(app, url);
+    const getPostListResponse: PaginatedPostListOutputDTO = await getPostList(app, url);
 
-    expect(getPostsListResponse.items).toBeInstanceOf(Array);
-    expect(getPostsListResponse.items.length).toBe(5);
-    expect(getPostsListResponse.totalCount).toBe(6);
+    expect(getPostListResponse.items).toBeInstanceOf(Array);
+    expect(getPostListResponse.items.length).toBe(5);
+    expect(getPostListResponse.totalCount).toBe(6);
   });
 
   it('✅ 005 should update a post by ID; PUT /api/posts/:id', async () => {
@@ -123,7 +124,7 @@ describe('Posts API', () => {
     await deletePostById(app, createdPostId);
 
     await getPostById(app, createdPostId, testStatus);
-    await getCommentsListByPostId(app, createdPostId, undefined, testStatus);
+    await getCommentListByPostId(app, createdPostId, undefined, testStatus);
     await getCommentById(app, createdCommentId_01, testStatus);
     await getCommentById(app, createdCommentId_02, testStatus);
   });
@@ -164,14 +165,14 @@ describe('Posts API', () => {
       createCommentInPost(app, createdPostId, accessToken),
     ]);
 
-    const getCommentsListByPostIdResponse: PaginatedCommentsListOutputDTO = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse: PaginatedCommentListOutputDTO = await getCommentListByPostId(
       app,
       createdPostId
     );
 
-    expect(getCommentsListByPostIdResponse.items).toBeInstanceOf(Array);
-    expect(getCommentsListByPostIdResponse.items.length).toBe(2);
-    expect(getCommentsListByPostIdResponse.totalCount).toBe(2);
+    expect(getCommentListByPostIdResponse.items).toBeInstanceOf(Array);
+    expect(getCommentListByPostIdResponse.items.length).toBe(2);
+    expect(getCommentListByPostIdResponse.totalCount).toBe(2);
   });
 
   it('✅ 010 should return a list of comments for a post by ID when valid pagination settings passed; GET /api/posts/:postId/comments', async () => {
@@ -195,14 +196,14 @@ describe('Posts API', () => {
       createCommentInPost(app, createdPostId, accessToken),
     ]);
 
-    const getCommentsListByPostIdResponse: PaginatedCommentsListOutputDTO = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse: PaginatedCommentListOutputDTO = await getCommentListByPostId(
       app,
       createdPostId,
       url
     );
 
-    expect(getCommentsListByPostIdResponse.items).toBeInstanceOf(Array);
-    expect(getCommentsListByPostIdResponse.items.length).toBe(5);
-    expect(getCommentsListByPostIdResponse.totalCount).toBe(6);
+    expect(getCommentListByPostIdResponse.items).toBeInstanceOf(Array);
+    expect(getCommentListByPostIdResponse.items.length).toBe(5);
+    expect(getCommentListByPostIdResponse.totalCount).toBe(6);
   });
 });

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getBlogsListHandler } from './handlers/get-blogs-list.handler';
+import { getBlogListHandler } from './handlers/get-blog-list.handler';
 import { getBlogByIdHandler } from './handlers/get-blog-by-id.handler';
 import { createBlogHandler } from './handlers/create-blog.handler';
 import { updateBlogByIdHandler } from './handlers/update-blog-by-id.handler';
@@ -9,7 +9,7 @@ import { inputValidationResultMiddleware } from '../../core/middlewares/validati
 import { blogCreateInputValidation, blogUpdateInputValidation } from '../validation/blog-input-validation.middlewares';
 import { basicAuthGuardMiddleware } from '../../auth/middlewares/guard-middlewares/basic-auth.guard-middleware';
 import { paginationValidationMiddleware } from '../../core/middlewares/validation/pagination-validation.middleware';
-import { getPostsListByBlogIdHandler } from './handlers/get-posts-list-by-blog-id.handler';
+import { getPostListByBlogIdHandler } from './handlers/get-post-list-by-blog-id.handler';
 import { BlogSortFieldInputDTO } from './input-dto/blog-sort-field.input-dto';
 import { postInBlogCreateInputValidation } from '../../posts/validation/post-input-validation.middlewares';
 import { createPostInBlogHandler } from './handlers/creat-post-in-blog-by-id.handler';
@@ -26,7 +26,7 @@ blogsRouter
     SETTINGS.GET_BLOGS_LIST_PATH,
     paginationValidationMiddleware(BlogSortFieldInputDTO),
     inputValidationResultMiddleware,
-    getBlogsListHandler
+    getBlogListHandler
   )
   /*002. POST-запрос по добавлению блога.*/
   .post(
@@ -42,7 +42,7 @@ blogsRouter
     blogIdValidation,
     paginationValidationMiddleware(PostSortFieldInputDTO),
     inputValidationResultMiddleware,
-    getPostsListByBlogIdHandler
+    getPostListByBlogIdHandler
   )
   /*004. POST-запрос по добавлению поста в блог по ID, используя URI-параметры.*/
   .post(

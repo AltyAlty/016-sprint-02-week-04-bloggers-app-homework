@@ -1,7 +1,7 @@
-import { GetBlogsListQueryInputDTO } from '../routes/input-dto/get-blogs-list-query.input-dto';
+import { GetBlogListQueryInputDTO } from '../routes/input-dto/get-blog-list-query.input-dto';
 import { blogsQueryRepository } from '../repositories/blogs.query-repository';
-import { mapToPaginatedBlogsListOutputDTO } from '../repositories/mappers/map-to-paginated-blogs-list-output-dto.util';
-import { PaginatedBlogsListOutputDTO } from '../routes/output-dto/paginated-blogs-list.output-dto';
+import { mapToPaginatedBlogListOutputDTO } from '../repositories/mappers/map-to-paginated-blog-list-output-dto.util';
+import { PaginatedBlogListOutputDTO } from '../routes/output-dto/paginated-blog-list.output-dto';
 import { mapToBlogOutputDTO } from '../repositories/mappers/map-to-blog-output-dto.util';
 import { BlogOutputDTO } from '../routes/output-dto/blog.output-dto';
 import { ResultStatuses } from '../../core/types/result/result-statuses';
@@ -38,14 +38,14 @@ export const blogsQueryService = {
 
   /*Метод "findMany()" для поиска блогов.*/
   async findMany(
-    queryDTO: GetBlogsListQueryInputDTO
-  ): Promise<Result<{ paginatedBlogsListOutput: PaginatedBlogsListOutputDTO }>> {
+    queryDTO: GetBlogListQueryInputDTO
+  ): Promise<Result<{ paginatedBlogListOutput: PaginatedBlogListOutputDTO }>> {
     /*Просим query-репозиторий "blogsQueryRepository" найти блоги в БД.*/
     const { items, totalCount }: { items: BlogDBType[]; totalCount: number } =
       await blogsQueryRepository.findMany(queryDTO);
 
     /*Преобразовываем блоги из БД в подготовленные для пагинации блоги.*/
-    const paginatedBlogsListOutput: PaginatedBlogsListOutputDTO = mapToPaginatedBlogsListOutputDTO(items, {
+    const paginatedBlogListOutput: PaginatedBlogListOutputDTO = mapToPaginatedBlogListOutputDTO(items, {
       pageNumber: queryDTO.pageNumber,
       pageSize: queryDTO.pageSize,
       totalCount,
@@ -54,7 +54,7 @@ export const blogsQueryService = {
     /*Возвращаем ResultObject c преобразованными для пагинации блогами.*/
     return {
       status: ResultStatuses.Ok,
-      data: { paginatedBlogsListOutput },
+      data: { paginatedBlogListOutput },
       extensions: [],
     };
   },

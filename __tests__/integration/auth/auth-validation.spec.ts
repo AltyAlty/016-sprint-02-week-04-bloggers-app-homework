@@ -1,34 +1,30 @@
 import 'dotenv/config';
-import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
-import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
+import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto.test-util';
+import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests.test-util';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
-import { PaginatedUsersListOutputDTO } from '../../../src/users/routes/output-dto/paginated-users-list.output-dto';
-import { getUsersList } from '../../utils/users/get-users-list';
+import { PaginatedUserListOutputDTO } from '../../../src/users/routes/output-dto/paginated-user-list.output-dto';
+import { getUserList } from '../../utils/users/get-user-list.test-util';
 import { HttpStatuses } from '../../../src/core/types/http-statuses';
-import { registerUser } from '../../utils/auth/register-user';
+import { registerUser } from '../../utils/auth/register-user.test-util';
 import { UserOutputDTO } from '../../../src/users/routes/output-dto/user.output-dto';
-import { createUser } from '../../utils/users/create-user';
+import { createUser } from '../../utils/users/create-user.test-util';
 import { usersService } from '../../../src/users/application/users.service';
 import { Result } from '../../../src/core/types/result/result.type';
 import { UserDBType } from '../../../src/users/repositories/types/user-db.type';
 import { usersRepository } from '../../../src/users/repositories/users.repository';
-import { confirmUserByCode } from '../../utils/auth/confirm-user-by-code';
+import { confirmUserByCode } from '../../utils/auth/confirm-user-by-code.test-util';
 import { EmailConfirmationType } from '../../../src/users/application/types/user.type';
 import { randomUUID } from 'crypto';
 import { add } from 'date-fns/add';
-import { resendConfirmationEmail } from '../../utils/auth/resend-confirmation-email';
+import { resendConfirmationEmail } from '../../utils/auth/resend-confirmation-email.test-util';
 import {
   createNodemailerAdapterSendMailSpy,
   createUsersServiceConfirmByCodeSpy,
   createUsersServiceCreateSpy,
   createUsersServiceUpdateEmailConfirmationByEmailSpy,
 } from '../../test-doubles/spies';
-import {
-  invalidConfirmationCodes,
-  invalidUserEmails,
-  invalidUserLogins,
-  invalidUserPasswords,
-} from '../../test-data/test-data';
+import { invalidConfirmationCodes } from '../../test-data/auth.test-data';
+import { invalidUserEmails, invalidUserLogins, invalidUserPasswords } from '../../test-data/users.test-data';
 
 describe('Auth Validation', () => {
   // const app = doBeforeTests();
@@ -90,10 +86,10 @@ describe('Auth Validation', () => {
     const registerUserResponse_16: any = await registerUser(app, { email: invalidUserEmails.email_04 }, testStatus);
     const registerUserResponse_17: any = await registerUser(app, { email: invalidUserEmails.email_05 }, testStatus);
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(0);
-    expect(getUsersListResponse.totalCount).toBe(0);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(0);
+    expect(getUserListResponse.totalCount).toBe(0);
 
     expect(registerUserResponse_01.errorsMessages[0].field).toBe('login');
     expect(registerUserResponse_01.errorsMessages[0].message).toBe('Field "login" must not be empty');
@@ -176,11 +172,11 @@ describe('Auth Validation', () => {
     const registerUserResponse_01: any = await registerUser(app, invalidCreateUserData_01, testStatus);
     const registerUserResponse_02: any = await registerUser(app, invalidCreateUserData_02, testStatus);
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(1);
-    expect(getUsersListResponse.totalCount).toBe(1);
-    expect(getUsersListResponse.items[0]).toEqual(createdUser);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(1);
+    expect(getUserListResponse.totalCount).toBe(1);
+    expect(getUserListResponse.items[0]).toEqual(createdUser);
     expect(registerUserResponse_01.errorsMessages[0].field).toBe('login');
     expect(registerUserResponse_01.errorsMessages[0].message).toBe('Field "login" must be unique');
     expect(registerUserResponse_02.errorsMessages[0].field).toBe('email');

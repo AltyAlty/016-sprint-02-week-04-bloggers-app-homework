@@ -1,27 +1,23 @@
 import 'dotenv/config';
 import { HttpStatuses } from '../../../src/core/types/http-statuses';
-import { createUser } from '../../utils/users/create-user';
-import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
-import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token';
-import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
+import { createUser } from '../../utils/users/create-user.test-util';
+import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto.test-util';
+import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token.test-util';
+import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests.test-util';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
 import { UserOutputDTO } from '../../../src/users/routes/output-dto/user.output-dto';
 import { LoginDataInputDTO } from '../../../src/auth/routes/input-dto/login-data.input-dto';
 import { MeOutputDTO } from '../../../src/auth/routes/output-dto/me.output-dto';
-import { getAuthDataByAccessToken } from '../../utils/auth/get-auth-data-by-access-token';
-import {
-  invalidAccessTokens,
-  invalidRefreshTokens,
-  invalidUserLoginsOrEmails,
-  invalidUserPasswords,
-} from '../../test-data/test-data';
-import { loginUserReturnAccessAndRefreshTokens } from '../../utils/auth/login-user-return-access-and-refresh-tokens';
-import { refreshAccessAndRefreshTokens } from '../../utils/auth/refresh-access-and-refresh-tokens';
+import { getAuthDataByAccessToken } from '../../utils/auth/get-auth-data-by-access-token.test-util';
+import { invalidAccessTokens, invalidRefreshTokens } from '../../test-data/auth.test-data';
+import { loginUserReturnAccessAndRefreshTokens } from '../../utils/auth/login-user-return-access-and-refresh-tokens.test-util';
+import { refreshAccessAndRefreshTokens } from '../../utils/auth/refresh-access-and-refresh-tokens.test-util';
 import { jwtAdapter } from '../../../src/auth/adapters/jwt.adapter';
 import { SETTINGS } from '../../../src/core/settings/settings';
 import { RefreshTokenDBType } from '../../../src/auth/repositories/types/refresh-token-db.type';
 import { authRepository } from '../../../src/auth/repositories/auth.repository';
-import { revokeRefreshToken } from '../../utils/auth/revoke-refresh-token';
+import { revokeRefreshToken } from '../../utils/auth/revoke-refresh-token.test-util';
+import { invalidUserLoginsOrEmails, invalidUserPasswords } from '../../test-data/users.test-data';
 
 describe('Auth API validation', () => {
   // const app = doBeforeTests();

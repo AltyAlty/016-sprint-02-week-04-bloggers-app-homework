@@ -1,30 +1,32 @@
 import 'dotenv/config';
 import { HttpStatuses } from '../../../src/core/types/http-statuses';
 import { SETTINGS } from '../../../src/core/settings/settings';
-import { createBlog } from '../../utils/blogs/create-blog';
-import { getBlogById } from '../../utils/blogs/get-blog-by-id';
+import { createBlog } from '../../utils/blogs/create-blog.test-util';
+import { getBlogById } from '../../utils/blogs/get-blog-by-id.test-util';
 import { BlogOutputDTO } from '../../../src/blogs/routes/output-dto/blog.output-dto';
-import { getBlogsList } from '../../utils/blogs/get-blogs-list';
-import { getPostsListByBlogId } from '../../utils/blogs/get-posts-list-by-blog-id';
-import { PaginatedPostsListOutputDTO } from '../../../src/posts/routes/output-dto/paginated-posts-list.output-dto';
-import { PaginatedBlogsListOutputDTO } from '../../../src/blogs/routes/output-dto/paginated-blogs-list.output-dto';
-import { createPostInBlog } from '../../utils/blogs/create-post-in-blog';
-import { updateBlogById } from '../../utils/blogs/update-blog-by-id';
-import { deleteBlogById } from '../../utils/blogs/delete-blog-by-id';
-import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
+import { getBlogList } from '../../utils/blogs/get-blog-list.test-util';
+import { getPostListByBlogId } from '../../utils/blogs/get-post-list-by-blog-id.test-util';
+import { PaginatedPostListOutputDTO } from '../../../src/posts/routes/output-dto/paginated-post-list.output-dto';
+import { PaginatedBlogListOutputDTO } from '../../../src/blogs/routes/output-dto/paginated-blog-list.output-dto';
+import { createPostInBlog } from '../../utils/blogs/create-post-in-blog.test-util';
+import { updateBlogById } from '../../utils/blogs/update-blog-by-id.test-util';
+import { deleteBlogById } from '../../utils/blogs/delete-blog-by-id.test-util';
+import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests.test-util';
 import {
   invalidBlogDescriptions,
   invalidBlogIds,
   invalidBlogNames,
   invalidBlogsPaginationSettings,
   invalidBlogWebsiteUrls,
+  validBlogsPaginationSettings,
+} from '../../test-data/blogs.test-data';
+import {
   invalidPostContents,
   invalidPostShortDescriptions,
   invalidPostsPaginationSettings,
   invalidPostTitles,
-  validBlogsPaginationSettings,
   validPostsPaginationSettings,
-} from '../../test-data/test-data';
+} from '../../test-data/posts.test-data';
 
 describe('Blogs API validation', () => {
   // const app = doBeforeTests();
@@ -33,10 +35,10 @@ describe('Blogs API validation', () => {
   it('❌ 001 should not create a blog without proper basic authorization; POST /api/blogs', async () => {
     await createBlog(app, undefined, HttpStatuses.Unauthorized_401, 'token');
 
-    const getBlogsListResponse: PaginatedBlogsListOutputDTO = await getBlogsList(app);
-    expect(getBlogsListResponse.items).toBeInstanceOf(Array);
-    expect(getBlogsListResponse.items.length).toBe(0);
-    expect(getBlogsListResponse.totalCount).toBe(0);
+    const getBlogListResponse: PaginatedBlogListOutputDTO = await getBlogList(app);
+    expect(getBlogListResponse.items).toBeInstanceOf(Array);
+    expect(getBlogListResponse.items.length).toBe(0);
+    expect(getBlogListResponse.totalCount).toBe(0);
   });
 
   it('❌ 002 should not create a blog when an invalid body passed; POST /api/blogs', async () => {
@@ -89,10 +91,10 @@ describe('Blogs API validation', () => {
       testStatus
     );
 
-    const getBlogsListResponse: PaginatedBlogsListOutputDTO = await getBlogsList(app);
-    expect(getBlogsListResponse.items).toBeInstanceOf(Array);
-    expect(getBlogsListResponse.items.length).toBe(0);
-    expect(getBlogsListResponse.totalCount).toBe(0);
+    const getBlogListResponse: PaginatedBlogListOutputDTO = await getBlogList(app);
+    expect(getBlogListResponse.items).toBeInstanceOf(Array);
+    expect(getBlogListResponse.items.length).toBe(0);
+    expect(getBlogListResponse.totalCount).toBe(0);
     expect(createBlogResponse_01.errorsMessages[0].field).toBe('name');
     expect(createBlogResponse_01.errorsMessages[0].message).toBe('Field "name" must not be empty');
     expect(createBlogResponse_02.errorsMessages[0].field).toBe('name');
@@ -145,28 +147,28 @@ describe('Blogs API validation', () => {
     await Promise.all([createBlog(app), createBlog(app)]);
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    const getBlogsListResponse_01: any = await getBlogsList(app, invalidUrl_01, testStatus);
-    const getBlogsListResponse_02: any = await getBlogsList(app, invalidUrl_02, testStatus);
-    const getBlogsListResponse_03: any = await getBlogsList(app, invalidUrl_03, testStatus);
-    const getBlogsListResponse_04: any = await getBlogsList(app, invalidUrl_04, testStatus);
+    const getBlogListResponse_01: any = await getBlogList(app, invalidUrl_01, testStatus);
+    const getBlogListResponse_02: any = await getBlogList(app, invalidUrl_02, testStatus);
+    const getBlogListResponse_03: any = await getBlogList(app, invalidUrl_03, testStatus);
+    const getBlogListResponse_04: any = await getBlogList(app, invalidUrl_04, testStatus);
 
-    const getBlogsListResponse_05: PaginatedBlogsListOutputDTO = await getBlogsList(app, validUrl);
-    expect(getBlogsListResponse_05.items).toBeInstanceOf(Array);
-    expect(getBlogsListResponse_05.items.length).toBe(2);
-    expect(getBlogsListResponse_05.totalCount).toBe(2);
-    expect(getBlogsListResponse_01.errorsMessages[0].field).toBe('pageSize');
+    const getBlogListResponse_05: PaginatedBlogListOutputDTO = await getBlogList(app, validUrl);
+    expect(getBlogListResponse_05.items).toBeInstanceOf(Array);
+    expect(getBlogListResponse_05.items.length).toBe(2);
+    expect(getBlogListResponse_05.totalCount).toBe(2);
+    expect(getBlogListResponse_01.errorsMessages[0].field).toBe('pageSize');
 
-    expect(getBlogsListResponse_01.errorsMessages[0].message).toBe(
+    expect(getBlogListResponse_01.errorsMessages[0].message).toBe(
       'Field "pageSize" must be between 1 and 100 characters'
     );
 
-    expect(getBlogsListResponse_02.errorsMessages[0].field).toBe('pageNumber');
-    expect(getBlogsListResponse_02.errorsMessages[0].message).toBe('Field "pageNumber" must be a positive integer');
-    expect(getBlogsListResponse_03.errorsMessages[0].field).toBe('sortDirection');
-    expect(getBlogsListResponse_03.errorsMessages[0].message).toBe('Field "sortDirection" must be: asc, desc');
-    expect(getBlogsListResponse_04.errorsMessages[0].field).toBe('sortBy');
+    expect(getBlogListResponse_02.errorsMessages[0].field).toBe('pageNumber');
+    expect(getBlogListResponse_02.errorsMessages[0].message).toBe('Field "pageNumber" must be a positive integer');
+    expect(getBlogListResponse_03.errorsMessages[0].field).toBe('sortDirection');
+    expect(getBlogListResponse_03.errorsMessages[0].message).toBe('Field "sortDirection" must be: asc, desc');
+    expect(getBlogListResponse_04.errorsMessages[0].field).toBe('sortBy');
 
-    expect(getBlogsListResponse_04.errorsMessages[0].message).toBe(
+    expect(getBlogListResponse_04.errorsMessages[0].message).toBe(
       'Field "sortBy" must be: createdAt, name, description, websiteUrl'
     );
   });
@@ -347,10 +349,10 @@ describe('Blogs API validation', () => {
 
     await createPostInBlog(app, createdBlogId, undefined, HttpStatuses.Unauthorized_401, 'token');
 
-    const getPostsListByBlogIdResponse: PaginatedPostsListOutputDTO = await getPostsListByBlogId(app, createdBlogId);
-    expect(getPostsListByBlogIdResponse.items).toBeInstanceOf(Array);
-    expect(getPostsListByBlogIdResponse.items.length).toBe(0);
-    expect(getPostsListByBlogIdResponse.totalCount).toBe(0);
+    const getPostListByBlogIdResponse: PaginatedPostListOutputDTO = await getPostListByBlogId(app, createdBlogId);
+    expect(getPostListByBlogIdResponse.items).toBeInstanceOf(Array);
+    expect(getPostListByBlogIdResponse.items.length).toBe(0);
+    expect(getPostListByBlogIdResponse.totalCount).toBe(0);
   });
 
   it('❌ 011 should not create a post for a blog by invalid ID; POST /api/blogs/:blogId/posts', async () => {
@@ -363,10 +365,10 @@ describe('Blogs API validation', () => {
     const createPostInBlogResponse_03: any = await createPostInBlog(app, invalidBlogIds.id_03, undefined, testStatus);
     const createPostInBlogResponse_04: any = await createPostInBlog(app, invalidBlogIds.id_04, undefined, testStatus);
 
-    const getPostsListByBlogIdResponse: PaginatedPostsListOutputDTO = await getPostsListByBlogId(app, createdBlogId);
-    expect(getPostsListByBlogIdResponse.items).toBeInstanceOf(Array);
-    expect(getPostsListByBlogIdResponse.items.length).toBe(0);
-    expect(getPostsListByBlogIdResponse.totalCount).toBe(0);
+    const getPostListByBlogIdResponse: PaginatedPostListOutputDTO = await getPostListByBlogId(app, createdBlogId);
+    expect(getPostListByBlogIdResponse.items).toBeInstanceOf(Array);
+    expect(getPostListByBlogIdResponse.items.length).toBe(0);
+    expect(getPostListByBlogIdResponse.totalCount).toBe(0);
     expect(createPostInBlogResponse_01.errorsMessages[0].field).toBe('blogId');
     expect(createPostInBlogResponse_01.errorsMessages[0].message).toBe('Field "blogId" must be an ObjectId');
     expect(createPostInBlogResponse_02.errorsMessages[0].field).toBe('blogId');
@@ -459,10 +461,10 @@ describe('Blogs API validation', () => {
       testStatus
     );
 
-    const getPostsListByBlogIdResponse: PaginatedPostsListOutputDTO = await getPostsListByBlogId(app, createdBlogId);
-    expect(getPostsListByBlogIdResponse.items).toBeInstanceOf(Array);
-    expect(getPostsListByBlogIdResponse.items.length).toBe(0);
-    expect(getPostsListByBlogIdResponse.totalCount).toBe(0);
+    const getPostListByBlogIdResponse: PaginatedPostListOutputDTO = await getPostListByBlogId(app, createdBlogId);
+    expect(getPostListByBlogIdResponse.items).toBeInstanceOf(Array);
+    expect(getPostListByBlogIdResponse.items.length).toBe(0);
+    expect(getPostListByBlogIdResponse.totalCount).toBe(0);
     expect(createPostInBlogResponse_01.errorsMessages[0].field).toBe('title');
     expect(createPostInBlogResponse_01.errorsMessages[0].message).toBe('Field "title" must not be empty');
     expect(createPostInBlogResponse_02.errorsMessages[0].field).toBe('title');
@@ -505,46 +507,46 @@ describe('Blogs API validation', () => {
     await Promise.all([createPostInBlog(app, createdBlogId), createPostInBlog(app, createdBlogId)]);
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    const getPostsListByBlogIdResponse_01: any = await getPostsListByBlogId(
+    const getPostListByBlogIdResponse_01: any = await getPostListByBlogId(
       app,
       invalidBlogIds.id_01,
       undefined,
       testStatus
     );
 
-    const getPostsListByBlogIdResponse_02: any = await getPostsListByBlogId(
+    const getPostListByBlogIdResponse_02: any = await getPostListByBlogId(
       app,
       invalidBlogIds.id_02,
       undefined,
       testStatus
     );
 
-    const getPostsListByBlogIdResponse_03: any = await getPostsListByBlogId(
+    const getPostListByBlogIdResponse_03: any = await getPostListByBlogId(
       app,
       invalidBlogIds.id_03,
       undefined,
       testStatus
     );
 
-    const getPostsListByBlogIdResponse_04: any = await getPostsListByBlogId(
+    const getPostListByBlogIdResponse_04: any = await getPostListByBlogId(
       app,
       invalidBlogIds.id_04,
       undefined,
       testStatus
     );
 
-    const getPostsListByBlogIdResponse_05: PaginatedPostsListOutputDTO = await getPostsListByBlogId(app, createdBlogId);
-    expect(getPostsListByBlogIdResponse_05.items).toBeInstanceOf(Array);
-    expect(getPostsListByBlogIdResponse_05.items.length).toBe(2);
-    expect(getPostsListByBlogIdResponse_05.totalCount).toBe(2);
-    expect(getPostsListByBlogIdResponse_01.errorsMessages[0].field).toBe('blogId');
-    expect(getPostsListByBlogIdResponse_01.errorsMessages[0].message).toBe('Field "blogId" must be an ObjectId');
-    expect(getPostsListByBlogIdResponse_02.errorsMessages[0].field).toBe('blogId');
-    expect(getPostsListByBlogIdResponse_02.errorsMessages[0].message).toBe('Field "blogId" must be an ObjectId');
-    expect(getPostsListByBlogIdResponse_03.errorsMessages[0].field).toBe('blogId');
-    expect(getPostsListByBlogIdResponse_03.errorsMessages[0].message).toBe('Field "blogId" must be an ObjectId');
-    expect(getPostsListByBlogIdResponse_04.errorsMessages[0].field).toBe('blogId');
-    expect(getPostsListByBlogIdResponse_04.errorsMessages[0].message).toBe('Field "blogId" must not be empty');
+    const getPostListByBlogIdResponse_05: PaginatedPostListOutputDTO = await getPostListByBlogId(app, createdBlogId);
+    expect(getPostListByBlogIdResponse_05.items).toBeInstanceOf(Array);
+    expect(getPostListByBlogIdResponse_05.items.length).toBe(2);
+    expect(getPostListByBlogIdResponse_05.totalCount).toBe(2);
+    expect(getPostListByBlogIdResponse_01.errorsMessages[0].field).toBe('blogId');
+    expect(getPostListByBlogIdResponse_01.errorsMessages[0].message).toBe('Field "blogId" must be an ObjectId');
+    expect(getPostListByBlogIdResponse_02.errorsMessages[0].field).toBe('blogId');
+    expect(getPostListByBlogIdResponse_02.errorsMessages[0].message).toBe('Field "blogId" must be an ObjectId');
+    expect(getPostListByBlogIdResponse_03.errorsMessages[0].field).toBe('blogId');
+    expect(getPostListByBlogIdResponse_03.errorsMessages[0].message).toBe('Field "blogId" must be an ObjectId');
+    expect(getPostListByBlogIdResponse_04.errorsMessages[0].field).toBe('blogId');
+    expect(getPostListByBlogIdResponse_04.errorsMessages[0].message).toBe('Field "blogId" must not be empty');
   });
 
   it('❌ 014 should not return a list of posts for a blog by ID when invalid pagination settings passed; GET /api/blogs/:blogId/posts', async () => {
@@ -566,60 +568,60 @@ describe('Blogs API validation', () => {
       createPostInBlog(app, createdBlogId),
     ]);
 
-    const getPostsListByBlogIdResponse_01: any = await getPostsListByBlogId(
+    const getPostListByBlogIdResponse_01: any = await getPostListByBlogId(
       app,
       createdBlogId,
       invalidUrl_01,
       testStatus
     );
 
-    const getPostsListByBlogIdResponse_02: any = await getPostsListByBlogId(
+    const getPostListByBlogIdResponse_02: any = await getPostListByBlogId(
       app,
       createdBlogId,
       invalidUrl_02,
       testStatus
     );
 
-    const getPostsListByBlogIdResponse_03: any = await getPostsListByBlogId(
+    const getPostListByBlogIdResponse_03: any = await getPostListByBlogId(
       app,
       createdBlogId,
       invalidUrl_03,
       testStatus
     );
 
-    const getPostsListByBlogIdResponse_04: any = await getPostsListByBlogId(
+    const getPostListByBlogIdResponse_04: any = await getPostListByBlogId(
       app,
       createdBlogId,
       invalidUrl_04,
       testStatus
     );
 
-    const getPostsListByBlogIdResponse_05: PaginatedPostsListOutputDTO = await getPostsListByBlogId(
+    const getPostListByBlogIdResponse_05: PaginatedPostListOutputDTO = await getPostListByBlogId(
       app,
       createdBlogId,
       validUrl
     );
 
-    expect(getPostsListByBlogIdResponse_05.items).toBeInstanceOf(Array);
-    expect(getPostsListByBlogIdResponse_05.items.length).toBe(5);
-    expect(getPostsListByBlogIdResponse_05.totalCount).toBe(6);
-    expect(getPostsListByBlogIdResponse_01.errorsMessages[0].field).toBe('pageSize');
+    expect(getPostListByBlogIdResponse_05.items).toBeInstanceOf(Array);
+    expect(getPostListByBlogIdResponse_05.items.length).toBe(5);
+    expect(getPostListByBlogIdResponse_05.totalCount).toBe(6);
+    expect(getPostListByBlogIdResponse_01.errorsMessages[0].field).toBe('pageSize');
 
-    expect(getPostsListByBlogIdResponse_01.errorsMessages[0].message).toBe(
+    expect(getPostListByBlogIdResponse_01.errorsMessages[0].message).toBe(
       'Field "pageSize" must be between 1 and 100 characters'
     );
 
-    expect(getPostsListByBlogIdResponse_02.errorsMessages[0].field).toBe('pageNumber');
+    expect(getPostListByBlogIdResponse_02.errorsMessages[0].field).toBe('pageNumber');
 
-    expect(getPostsListByBlogIdResponse_02.errorsMessages[0].message).toBe(
+    expect(getPostListByBlogIdResponse_02.errorsMessages[0].message).toBe(
       'Field "pageNumber" must be a positive integer'
     );
 
-    expect(getPostsListByBlogIdResponse_03.errorsMessages[0].field).toBe('sortDirection');
-    expect(getPostsListByBlogIdResponse_03.errorsMessages[0].message).toBe('Field "sortDirection" must be: asc, desc');
-    expect(getPostsListByBlogIdResponse_04.errorsMessages[0].field).toBe('sortBy');
+    expect(getPostListByBlogIdResponse_03.errorsMessages[0].field).toBe('sortDirection');
+    expect(getPostListByBlogIdResponse_03.errorsMessages[0].message).toBe('Field "sortDirection" must be: asc, desc');
+    expect(getPostListByBlogIdResponse_04.errorsMessages[0].field).toBe('sortBy');
 
-    expect(getPostsListByBlogIdResponse_04.errorsMessages[0].message).toBe(
+    expect(getPostListByBlogIdResponse_04.errorsMessages[0].message).toBe(
       'Field "sortBy" must be: createdAt, title, shortDescription, content, blogId, blogName'
     );
   });

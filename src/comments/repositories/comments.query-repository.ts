@@ -1,7 +1,7 @@
 import { Filter, ObjectId } from 'mongodb';
 import { CommentType } from '../application/types/comment.type';
 import { db } from '../../db/mongodb/mongo.db';
-import { GetCommentsListInPostQueryInputDTO } from '../routes/input-dto/get-comments-list-in-post-query.input-dto';
+import { GetCommentListInPostQueryInputDTO } from '../routes/input-dto/get-comment-list-in-post-query.input-dto';
 import { SortDirection } from '../../core/types/pagination/sort-direction';
 import { CommentSortFieldInputDTO } from '../routes/input-dto/comment-sort-field.input-dto';
 import { CommentDBType } from './types/comment-db.type';
@@ -21,7 +21,7 @@ export const commentsQueryRepository = {
   /*Метод "findManyByPostId()" для поиска комментариев в посте по ID в БД.*/
   async findManyByPostId(
     postId: string,
-    queryDTO: GetCommentsListInPostQueryInputDTO
+    queryDTO: GetCommentListInPostQueryInputDTO
   ): Promise<{ items: CommentDBType[]; totalCount: number }> {
     /*Создаем переменные на основе параметра "queryDTO" при помощи деструктуризации.*/
     const {

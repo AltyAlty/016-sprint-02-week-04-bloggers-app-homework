@@ -4,14 +4,14 @@ import { basicAuthGuardMiddleware } from '../../auth/middlewares/guard-middlewar
 import { idValidation, postIdValidation } from '../../core/middlewares/validation/params-id-validation.middlewares';
 import { postCreateInputValidation, postUpdateInputValidation } from '../validation/post-input-validation.middlewares';
 import { createPostHandler } from './handlers/create-post.handler';
-import { getPostsListHandler } from './handlers/get-posts-list.handler';
+import { getPostListHandler } from './handlers/get-post-list.handler';
 import { getPostByIdHandler } from './handlers/get-post-by-id.handler';
 import { updatePostByIdHandler } from './handlers/update-post-by-id.handler';
 import { paginationValidationMiddleware } from '../../core/middlewares/validation/pagination-validation.middleware';
 import { PostSortFieldInputDTO } from './input-dto/post-sort-field.input-dto';
 import { deletePostByIdHandler } from './handlers/delete-post-by-id.handler';
 import { CommentSortFieldInputDTO } from '../../comments/routes/input-dto/comment-sort-field.input-dto';
-import { getCommentsListByPostIdHandler } from './handlers/get-comments-list-by-post-id.handler';
+import { getCommentListByPostIdHandler } from './handlers/get-comment-list-by-post-id.handler';
 import { accessTokenGuardMiddleware } from '../../auth/middlewares/guard-middlewares/access-token.guard-middleware';
 import { commentInPostCreateInputValidation } from '../../comments/validation/comment-input-validation.middlewares';
 import { createCommentInPostHandler } from './handlers/creat-comment-in-post-by-id.handler';
@@ -28,7 +28,7 @@ postsRouter
     postIdValidation,
     paginationValidationMiddleware(CommentSortFieldInputDTO),
     inputValidationResultMiddleware,
-    getCommentsListByPostIdHandler
+    getCommentListByPostIdHandler
   )
   /*002. POST-запрос по добавлению комментария в пост по ID, используя URI-параметры.*/
   .post(
@@ -44,7 +44,7 @@ postsRouter
     SETTINGS.GET_POSTS_LIST_PATH,
     paginationValidationMiddleware(PostSortFieldInputDTO),
     inputValidationResultMiddleware,
-    getPostsListHandler
+    getPostListHandler
   )
   /*004. POST-запрос по добавлению поста.*/
   .post(

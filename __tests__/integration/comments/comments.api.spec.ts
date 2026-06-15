@@ -1,19 +1,19 @@
 import 'dotenv/config';
 import { PostOutputDTO } from '../../../src/posts/routes/output-dto/post.output-dto';
-import { createPost } from '../../utils/posts/create-post';
-import { createUser } from '../../utils/users/create-user';
-import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token';
+import { createPost } from '../../utils/posts/create-post.test-util';
+import { createUser } from '../../utils/users/create-user.test-util';
+import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token.test-util';
 import { CommentOutputDTO } from '../../../src/comments/routes/output-dto/comment.output-dto';
-import { createCommentInPost } from '../../utils/posts/create-comment-in-post';
-import { getCommentById } from '../../utils/comments/get-comment-by-id';
-import { updateCommentById } from '../../utils/comments/update-comment-by-id';
+import { createCommentInPost } from '../../utils/posts/create-comment-in-post.test-util';
+import { getCommentById } from '../../utils/comments/get-comment-by-id.test-util';
+import { updateCommentById } from '../../utils/comments/update-comment-by-id.test-util';
 import { UpdateCommentInputDTO } from '../../../src/comments/routes/input-dto/update-comment.input-dto';
 import { HttpStatuses } from '../../../src/core/types/http-statuses';
-import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
+import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests.test-util';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
-import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
-import { getUpdateCommentInputDTO } from '../../utils/comments/get-update-comment-input-dto';
-import { deleteCommentById } from '../../utils/comments/delete-comment-by-id';
+import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto.test-util';
+import { getUpdateCommentInputDTO } from '../../utils/comments/get-update-comment-input-dto.test-util';
+import { deleteCommentById } from '../../utils/comments/delete-comment-by-id.test-util';
 
 describe('Comments API', () => {
   // const app = doBeforeTests();

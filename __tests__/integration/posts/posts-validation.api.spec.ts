@@ -1,36 +1,38 @@
 import 'dotenv/config';
 import { HttpStatuses } from '../../../src/core/types/http-statuses';
 import { SETTINGS } from '../../../src/core/settings/settings';
-import { createBlog } from '../../utils/blogs/create-blog';
-import { createPost } from '../../utils/posts/create-post';
+import { createBlog } from '../../utils/blogs/create-blog.test-util';
+import { createPost } from '../../utils/posts/create-post.test-util';
 import { BlogOutputDTO } from '../../../src/blogs/routes/output-dto/blog.output-dto';
 import { PostOutputDTO } from '../../../src/posts/routes/output-dto/post.output-dto';
-import { getPostById } from '../../utils/posts/get-post-by-id';
-import { createUser } from '../../utils/users/create-user';
-import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token';
-import { createCommentInPost } from '../../utils/posts/create-comment-in-post';
-import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
-import { getPostsList } from '../../utils/posts/get-posts-list';
-import { PaginatedPostsListOutputDTO } from '../../../src/posts/routes/output-dto/paginated-posts-list.output-dto';
-import { updatePostById } from '../../utils/posts/update-post-by-id';
-import { deletePostById } from '../../utils/posts/delete-post-by-id';
-import { getCommentsListByPostId } from '../../utils/posts/get-comments-list-by-post-id';
+import { getPostById } from '../../utils/posts/get-post-by-id.test-util';
+import { createUser } from '../../utils/users/create-user.test-util';
+import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token.test-util';
+import { createCommentInPost } from '../../utils/posts/create-comment-in-post.test-util';
+import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests.test-util';
+import { getPostList } from '../../utils/posts/get-post-list.test-util';
+import { PaginatedPostListOutputDTO } from '../../../src/posts/routes/output-dto/paginated-post-list.output-dto';
+import { updatePostById } from '../../utils/posts/update-post-by-id.test-util';
+import { deletePostById } from '../../utils/posts/delete-post-by-id.test-util';
+import { getCommentListByPostId } from '../../utils/posts/get-comment-list-by-post-id.test-util';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
-import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
-import { PaginatedCommentsListOutputDTO } from '../../../src/comments/routes/output-dto/paginated-comments-list.output-dto';
+import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto.test-util';
+import { PaginatedCommentListOutputDTO } from '../../../src/comments/routes/output-dto/paginated-comment-list.output-dto';
+import { invalidAccessTokens } from '../../test-data/auth.test-data';
+import { invalidBlogIds } from '../../test-data/blogs.test-data';
 import {
-  invalidAccessTokens,
-  invalidBlogIds,
-  invalidCommentsPaginationSettings,
-  invalidCommentContents,
   invalidPostContents,
   invalidPostIds,
   invalidPostShortDescriptions,
   invalidPostsPaginationSettings,
   invalidPostTitles,
-  validCommentsPaginationSettings,
   validPostsPaginationSettings,
-} from '../../test-data/test-data';
+} from '../../test-data/posts.test-data';
+import {
+  invalidCommentContents,
+  invalidCommentsPaginationSettings,
+  validCommentsPaginationSettings,
+} from '../../test-data/comments.test-data';
 
 describe('Posts API validation', () => {
   // const app = doBeforeTests();
@@ -39,10 +41,10 @@ describe('Posts API validation', () => {
   it('❌ 001 should not create a post without proper basic authorization; POST /api/posts', async () => {
     await createPost(app, undefined, undefined, HttpStatuses.Unauthorized_401, 'token');
 
-    const getPostsListResponse: PaginatedPostsListOutputDTO = await getPostsList(app);
-    expect(getPostsListResponse.items).toBeInstanceOf(Array);
-    expect(getPostsListResponse.items.length).toBe(0);
-    expect(getPostsListResponse.totalCount).toBe(0);
+    const getPostListResponse: PaginatedPostListOutputDTO = await getPostList(app);
+    expect(getPostListResponse.items).toBeInstanceOf(Array);
+    expect(getPostListResponse.items.length).toBe(0);
+    expect(getPostListResponse.totalCount).toBe(0);
   });
 
   it('❌ 002 should not create a post when an invalid body passed; POST /api/posts', async () => {
@@ -155,10 +157,10 @@ describe('Posts API validation', () => {
       testStatus
     );
 
-    const getPostsListResponse: PaginatedPostsListOutputDTO = await getPostsList(app);
-    expect(getPostsListResponse.items).toBeInstanceOf(Array);
-    expect(getPostsListResponse.items.length).toBe(0);
-    expect(getPostsListResponse.totalCount).toBe(0);
+    const getPostListResponse: PaginatedPostListOutputDTO = await getPostList(app);
+    expect(getPostListResponse.items).toBeInstanceOf(Array);
+    expect(getPostListResponse.items.length).toBe(0);
+    expect(getPostListResponse.totalCount).toBe(0);
     expect(createPostResponse_01.errorsMessages[0].field).toBe('title');
     expect(createPostResponse_01.errorsMessages[0].message).toBe('Field "title" must not be empty');
     expect(createPostResponse_02.errorsMessages[0].field).toBe('title');
@@ -219,28 +221,28 @@ describe('Posts API validation', () => {
     await Promise.all([createPost(app), createPost(app)]);
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    const getPostsListResponse_01: any = await getPostsList(app, invalidUrl_01, testStatus);
-    const getPostsListResponse_02: any = await getPostsList(app, invalidUrl_02, testStatus);
-    const getPostsListResponse_03: any = await getPostsList(app, invalidUrl_03, testStatus);
-    const getPostsListResponse_04: any = await getPostsList(app, invalidUrl_04, testStatus);
+    const getPostListResponse_01: any = await getPostList(app, invalidUrl_01, testStatus);
+    const getPostListResponse_02: any = await getPostList(app, invalidUrl_02, testStatus);
+    const getPostListResponse_03: any = await getPostList(app, invalidUrl_03, testStatus);
+    const getPostListResponse_04: any = await getPostList(app, invalidUrl_04, testStatus);
 
-    const getPostsListResponse_05: PaginatedPostsListOutputDTO = await getPostsList(app, validUrl);
-    expect(getPostsListResponse_05.items).toBeInstanceOf(Array);
-    expect(getPostsListResponse_05.items.length).toBe(2);
-    expect(getPostsListResponse_05.totalCount).toBe(2);
-    expect(getPostsListResponse_01.errorsMessages[0].field).toBe('pageSize');
+    const getPostListResponse_05: PaginatedPostListOutputDTO = await getPostList(app, validUrl);
+    expect(getPostListResponse_05.items).toBeInstanceOf(Array);
+    expect(getPostListResponse_05.items.length).toBe(2);
+    expect(getPostListResponse_05.totalCount).toBe(2);
+    expect(getPostListResponse_01.errorsMessages[0].field).toBe('pageSize');
 
-    expect(getPostsListResponse_01.errorsMessages[0].message).toBe(
+    expect(getPostListResponse_01.errorsMessages[0].message).toBe(
       'Field "pageSize" must be between 1 and 100 characters'
     );
 
-    expect(getPostsListResponse_02.errorsMessages[0].field).toBe('pageNumber');
-    expect(getPostsListResponse_02.errorsMessages[0].message).toBe('Field "pageNumber" must be a positive integer');
-    expect(getPostsListResponse_03.errorsMessages[0].field).toBe('sortDirection');
-    expect(getPostsListResponse_03.errorsMessages[0].message).toBe('Field "sortDirection" must be: asc, desc');
-    expect(getPostsListResponse_04.errorsMessages[0].field).toBe('sortBy');
+    expect(getPostListResponse_02.errorsMessages[0].field).toBe('pageNumber');
+    expect(getPostListResponse_02.errorsMessages[0].message).toBe('Field "pageNumber" must be a positive integer');
+    expect(getPostListResponse_03.errorsMessages[0].field).toBe('sortDirection');
+    expect(getPostListResponse_03.errorsMessages[0].message).toBe('Field "sortDirection" must be: asc, desc');
+    expect(getPostListResponse_04.errorsMessages[0].field).toBe('sortBy');
 
-    expect(getPostsListResponse_04.errorsMessages[0].message).toBe(
+    expect(getPostListResponse_04.errorsMessages[0].message).toBe(
       'Field "sortBy" must be: createdAt, title, shortDescription, content, blogId, blogName'
     );
   });
@@ -514,14 +516,14 @@ describe('Posts API validation', () => {
     await createCommentInPost(app, createdPostId, invalidAccessTokens.AT_07, undefined, testStatus);
     await createCommentInPost(app, createdPostId, invalidAccessTokens.AT_08, undefined, testStatus);
 
-    const getCommentsListByPostIdResponse: PaginatedCommentsListOutputDTO = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse: PaginatedCommentListOutputDTO = await getCommentListByPostId(
       app,
       createdPostId
     );
 
-    expect(getCommentsListByPostIdResponse.items).toBeInstanceOf(Array);
-    expect(getCommentsListByPostIdResponse.items.length).toBe(0);
-    expect(getCommentsListByPostIdResponse.totalCount).toBe(0);
+    expect(getCommentListByPostIdResponse.items).toBeInstanceOf(Array);
+    expect(getCommentListByPostIdResponse.items.length).toBe(0);
+    expect(getCommentListByPostIdResponse.totalCount).toBe(0);
   });
 
   it('❌ 011 should not create a comment for a post by invalid ID; POST /api/posts/:postId/comments', async () => {
@@ -569,14 +571,14 @@ describe('Posts API validation', () => {
       testStatus
     );
 
-    const getCommentsListByPostIdResponse: PaginatedCommentsListOutputDTO = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse: PaginatedCommentListOutputDTO = await getCommentListByPostId(
       app,
       createdPostId
     );
 
-    expect(getCommentsListByPostIdResponse.items).toBeInstanceOf(Array);
-    expect(getCommentsListByPostIdResponse.items.length).toBe(0);
-    expect(getCommentsListByPostIdResponse.totalCount).toBe(0);
+    expect(getCommentListByPostIdResponse.items).toBeInstanceOf(Array);
+    expect(getCommentListByPostIdResponse.items.length).toBe(0);
+    expect(getCommentListByPostIdResponse.totalCount).toBe(0);
     expect(createCommentInPostResponse_01.errorsMessages[0].field).toBe('postId');
     expect(createCommentInPostResponse_01.errorsMessages[0].message).toBe('Field "postId" must be an ObjectId');
     expect(createCommentInPostResponse_02.errorsMessages[0].field).toBe('postId');
@@ -680,14 +682,14 @@ describe('Posts API validation', () => {
       testStatus
     );
 
-    const getCommentsListByPostIdResponse: PaginatedCommentsListOutputDTO = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse: PaginatedCommentListOutputDTO = await getCommentListByPostId(
       app,
       createdPostId
     );
 
-    expect(getCommentsListByPostIdResponse.items).toBeInstanceOf(Array);
-    expect(getCommentsListByPostIdResponse.items.length).toBe(0);
-    expect(getCommentsListByPostIdResponse.totalCount).toBe(0);
+    expect(getCommentListByPostIdResponse.items).toBeInstanceOf(Array);
+    expect(getCommentListByPostIdResponse.items.length).toBe(0);
+    expect(getCommentListByPostIdResponse.totalCount).toBe(0);
     expect(createCommentInPostResponse_01.errorsMessages[0].field).toBe('content');
 
     expect(createCommentInPostResponse_01.errorsMessages[0].message).toBe(
@@ -740,50 +742,50 @@ describe('Posts API validation', () => {
 
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    const getCommentsListByPostIdResponse_01: any = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse_01: any = await getCommentListByPostId(
       app,
       invalidPostIds.id_01,
       undefined,
       testStatus
     );
 
-    const getCommentsListByPostIdResponse_02: any = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse_02: any = await getCommentListByPostId(
       app,
       invalidPostIds.id_02,
       undefined,
       testStatus
     );
 
-    const getCommentsListByPostIdResponse_03: any = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse_03: any = await getCommentListByPostId(
       app,
       invalidPostIds.id_03,
       undefined,
       testStatus
     );
 
-    const getCommentsListByPostIdResponse_04: any = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse_04: any = await getCommentListByPostId(
       app,
       invalidPostIds.id_04,
       undefined,
       testStatus
     );
 
-    const getCommentsListByPostIdResponse_05: PaginatedCommentsListOutputDTO = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse_05: PaginatedCommentListOutputDTO = await getCommentListByPostId(
       app,
       createdPostId
     );
 
-    expect(getCommentsListByPostIdResponse_05.items).toBeInstanceOf(Array);
-    expect(getCommentsListByPostIdResponse_05.items.length).toBe(2);
-    expect(getCommentsListByPostIdResponse_05.totalCount).toBe(2);
-    expect(getCommentsListByPostIdResponse_01.errorsMessages[0].field).toBe('postId');
-    expect(getCommentsListByPostIdResponse_01.errorsMessages[0].message).toBe('Field "postId" must be an ObjectId');
-    expect(getCommentsListByPostIdResponse_02.errorsMessages[0].field).toBe('postId');
-    expect(getCommentsListByPostIdResponse_03.errorsMessages[0].message).toBe('Field "postId" must be an ObjectId');
-    expect(getCommentsListByPostIdResponse_03.errorsMessages[0].field).toBe('postId');
-    expect(getCommentsListByPostIdResponse_03.errorsMessages[0].message).toBe('Field "postId" must be an ObjectId');
-    expect(getCommentsListByPostIdResponse_04.errorsMessages[0].field).toBe('postId');
-    expect(getCommentsListByPostIdResponse_04.errorsMessages[0].message).toBe('Field "postId" must not be empty');
+    expect(getCommentListByPostIdResponse_05.items).toBeInstanceOf(Array);
+    expect(getCommentListByPostIdResponse_05.items.length).toBe(2);
+    expect(getCommentListByPostIdResponse_05.totalCount).toBe(2);
+    expect(getCommentListByPostIdResponse_01.errorsMessages[0].field).toBe('postId');
+    expect(getCommentListByPostIdResponse_01.errorsMessages[0].message).toBe('Field "postId" must be an ObjectId');
+    expect(getCommentListByPostIdResponse_02.errorsMessages[0].field).toBe('postId');
+    expect(getCommentListByPostIdResponse_03.errorsMessages[0].message).toBe('Field "postId" must be an ObjectId');
+    expect(getCommentListByPostIdResponse_03.errorsMessages[0].field).toBe('postId');
+    expect(getCommentListByPostIdResponse_03.errorsMessages[0].message).toBe('Field "postId" must be an ObjectId');
+    expect(getCommentListByPostIdResponse_04.errorsMessages[0].field).toBe('postId');
+    expect(getCommentListByPostIdResponse_04.errorsMessages[0].message).toBe('Field "postId" must not be empty');
   });
 
   it('❌ 014 should not return a list of comments for a post by ID when invalid pagination settings passed; GET /api/posts/:postId/comments', async () => {
@@ -813,64 +815,64 @@ describe('Posts API validation', () => {
 
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    const getCommentsListByPostIdResponse_01: any = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse_01: any = await getCommentListByPostId(
       app,
       createdPostId,
       invalidUrl_01,
       testStatus
     );
 
-    const getCommentsListByPostIdResponse_02: any = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse_02: any = await getCommentListByPostId(
       app,
       createdPostId,
       invalidUrl_02,
       testStatus
     );
 
-    const getCommentsListByPostIdResponse_03: any = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse_03: any = await getCommentListByPostId(
       app,
       createdPostId,
       invalidUrl_03,
       testStatus
     );
 
-    const getCommentsListByPostIdResponse_04: any = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse_04: any = await getCommentListByPostId(
       app,
       createdPostId,
       invalidUrl_04,
       testStatus
     );
 
-    const getCommentsListByPostIdResponse_05: PaginatedCommentsListOutputDTO = await getCommentsListByPostId(
+    const getCommentListByPostIdResponse_05: PaginatedCommentListOutputDTO = await getCommentListByPostId(
       app,
       createdPostId,
       validUrl
     );
 
-    expect(getCommentsListByPostIdResponse_05.items).toBeInstanceOf(Array);
-    expect(getCommentsListByPostIdResponse_05.items.length).toBe(5);
-    expect(getCommentsListByPostIdResponse_05.totalCount).toBe(6);
-    expect(getCommentsListByPostIdResponse_01.errorsMessages[0].field).toBe('pageSize');
+    expect(getCommentListByPostIdResponse_05.items).toBeInstanceOf(Array);
+    expect(getCommentListByPostIdResponse_05.items.length).toBe(5);
+    expect(getCommentListByPostIdResponse_05.totalCount).toBe(6);
+    expect(getCommentListByPostIdResponse_01.errorsMessages[0].field).toBe('pageSize');
 
-    expect(getCommentsListByPostIdResponse_01.errorsMessages[0].message).toBe(
+    expect(getCommentListByPostIdResponse_01.errorsMessages[0].message).toBe(
       'Field "pageSize" must be between 1 and 100 characters'
     );
 
-    expect(getCommentsListByPostIdResponse_02.errorsMessages[0].field).toBe('pageNumber');
+    expect(getCommentListByPostIdResponse_02.errorsMessages[0].field).toBe('pageNumber');
 
-    expect(getCommentsListByPostIdResponse_02.errorsMessages[0].message).toBe(
+    expect(getCommentListByPostIdResponse_02.errorsMessages[0].message).toBe(
       'Field "pageNumber" must be a positive integer'
     );
 
-    expect(getCommentsListByPostIdResponse_03.errorsMessages[0].field).toBe('sortDirection');
+    expect(getCommentListByPostIdResponse_03.errorsMessages[0].field).toBe('sortDirection');
 
-    expect(getCommentsListByPostIdResponse_03.errorsMessages[0].message).toBe(
+    expect(getCommentListByPostIdResponse_03.errorsMessages[0].message).toBe(
       'Field "sortDirection" must be: asc, desc'
     );
 
-    expect(getCommentsListByPostIdResponse_04.errorsMessages[0].field).toBe('sortBy');
+    expect(getCommentListByPostIdResponse_04.errorsMessages[0].field).toBe('sortBy');
 
-    expect(getCommentsListByPostIdResponse_04.errorsMessages[0].message).toBe(
+    expect(getCommentListByPostIdResponse_04.errorsMessages[0].message).toBe(
       'Field "sortBy" must be: createdAt, postId, content, commentatorInfo'
     );
   });

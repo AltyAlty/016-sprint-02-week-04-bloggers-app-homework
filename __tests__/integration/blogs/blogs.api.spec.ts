@@ -1,31 +1,32 @@
 import 'dotenv/config';
 import { HttpStatuses } from '../../../src/core/types/http-statuses';
 import { SETTINGS } from '../../../src/core/settings/settings';
-import { createBlog } from '../../utils/blogs/create-blog';
-import { getBlogById } from '../../utils/blogs/get-blog-by-id';
+import { createBlog } from '../../utils/blogs/create-blog.test-util';
+import { getBlogById } from '../../utils/blogs/get-blog-by-id.test-util';
 import { UpdateBlogInputDTO } from '../../../src/blogs/routes/input-dto/update-blog.input-dto';
-import { updateBlogById } from '../../utils/blogs/update-blog-by-id';
+import { updateBlogById } from '../../utils/blogs/update-blog-by-id.test-util';
 import { BlogOutputDTO } from '../../../src/blogs/routes/output-dto/blog.output-dto';
-import { getUpdateBlogInputDTO } from '../../utils/blogs/get-update-blog-input-dto';
+import { getUpdateBlogInputDTO } from '../../utils/blogs/get-update-blog-input-dto.test-util';
 import { PostOutputDTO } from '../../../src/posts/routes/output-dto/post.output-dto';
-import { getPostById } from '../../utils/posts/get-post-by-id';
-import { getBlogsList } from '../../utils/blogs/get-blogs-list';
-import { getPostsListByBlogId } from '../../utils/blogs/get-posts-list-by-blog-id';
-import { deleteBlogById } from '../../utils/blogs/delete-blog-by-id';
-import { createPostInBlog } from '../../utils/blogs/create-post-in-blog';
-import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
-import { createPost } from '../../utils/posts/create-post';
+import { getPostById } from '../../utils/posts/get-post-by-id.test-util';
+import { getBlogList } from '../../utils/blogs/get-blog-list.test-util';
+import { getPostListByBlogId } from '../../utils/blogs/get-post-list-by-blog-id.test-util';
+import { deleteBlogById } from '../../utils/blogs/delete-blog-by-id.test-util';
+import { createPostInBlog } from '../../utils/blogs/create-post-in-blog.test-util';
+import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests.test-util';
+import { createPost } from '../../utils/posts/create-post.test-util';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
-import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
-import { createUser } from '../../utils/users/create-user';
-import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token';
+import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto.test-util';
+import { createUser } from '../../utils/users/create-user.test-util';
+import { loginUserReturnAccessToken } from '../../utils/auth/login-user-return-access-token.test-util';
 import { CommentOutputDTO } from '../../../src/comments/routes/output-dto/comment.output-dto';
-import { createCommentInPost } from '../../utils/posts/create-comment-in-post';
-import { getCommentsListByPostId } from '../../utils/posts/get-comments-list-by-post-id';
-import { getCommentById } from '../../utils/comments/get-comment-by-id';
-import { PaginatedBlogsListOutputDTO } from '../../../src/blogs/routes/output-dto/paginated-blogs-list.output-dto';
-import { validBlogNames, validBlogsPaginationSettings, validPostsPaginationSettings } from '../../test-data/test-data';
-import { PaginatedPostsListOutputDTO } from '../../../src/posts/routes/output-dto/paginated-posts-list.output-dto';
+import { createCommentInPost } from '../../utils/posts/create-comment-in-post.test-util';
+import { getCommentListByPostId } from '../../utils/posts/get-comment-list-by-post-id.test-util';
+import { getCommentById } from '../../utils/comments/get-comment-by-id.test-util';
+import { PaginatedBlogListOutputDTO } from '../../../src/blogs/routes/output-dto/paginated-blog-list.output-dto';
+import { PaginatedPostListOutputDTO } from '../../../src/posts/routes/output-dto/paginated-post-list.output-dto';
+import { validBlogNames, validBlogsPaginationSettings } from '../../test-data/blogs.test-data';
+import { validPostsPaginationSettings } from '../../test-data/posts.test-data';
 
 describe('Blogs API', () => {
   // const app = doBeforeTests();
@@ -51,11 +52,11 @@ describe('Blogs API', () => {
   it('✅ 003 should return a list of blogs; GET /api/blogs', async () => {
     await Promise.all([createBlog(app), createBlog(app)]);
 
-    const getBlogsListResponse: PaginatedBlogsListOutputDTO = await getBlogsList(app);
+    const getBlogListResponse: PaginatedBlogListOutputDTO = await getBlogList(app);
 
-    expect(getBlogsListResponse.items).toBeInstanceOf(Array);
-    expect(getBlogsListResponse.items.length).toBe(2);
-    expect(getBlogsListResponse.totalCount).toBe(2);
+    expect(getBlogListResponse.items).toBeInstanceOf(Array);
+    expect(getBlogListResponse.items.length).toBe(2);
+    expect(getBlogListResponse.totalCount).toBe(2);
   });
 
   it('✅ 004 should return a list of blogs when valid pagination settings passed; GET /api/blogs', async () => {
@@ -72,16 +73,16 @@ describe('Blogs API', () => {
       createBlog(app),
     ]);
 
-    const getBlogsListResponse: PaginatedBlogsListOutputDTO = await getBlogsList(app, url);
+    const getBlogListResponse: PaginatedBlogListOutputDTO = await getBlogList(app, url);
 
-    expect(getBlogsListResponse.items).toBeInstanceOf(Array);
-    expect(getBlogsListResponse.items.length).toBe(5);
-    expect(getBlogsListResponse.totalCount).toBe(6);
-    expect(getBlogsListResponse.items[0].name).toBe(validBlogNames.name_01);
-    expect(getBlogsListResponse.items[1].name).toBe(validBlogNames.name_02);
-    expect(getBlogsListResponse.items[2].name).toBe(validBlogNames.name_03);
-    expect(getBlogsListResponse.items[3].name).toBe(validBlogNames.name_04);
-    expect(getBlogsListResponse.items[4].name).toBe(validBlogNames.name_05);
+    expect(getBlogListResponse.items).toBeInstanceOf(Array);
+    expect(getBlogListResponse.items.length).toBe(5);
+    expect(getBlogListResponse.totalCount).toBe(6);
+    expect(getBlogListResponse.items[0].name).toBe(validBlogNames.name_01);
+    expect(getBlogListResponse.items[1].name).toBe(validBlogNames.name_02);
+    expect(getBlogListResponse.items[2].name).toBe(validBlogNames.name_03);
+    expect(getBlogListResponse.items[3].name).toBe(validBlogNames.name_04);
+    expect(getBlogListResponse.items[4].name).toBe(validBlogNames.name_05);
   });
 
   it('✅ 005 should update a blog by ID; PUT /api/blogs/:id', async () => {
@@ -124,7 +125,7 @@ describe('Blogs API', () => {
     await deleteBlogById(app, createdBlogId);
 
     await getBlogById(app, createdBlogId, testStatus);
-    await getPostsListByBlogId(app, createdBlogId, undefined, testStatus);
+    await getPostListByBlogId(app, createdBlogId, undefined, testStatus);
     await getPostById(app, createdPostId_01, testStatus);
     await getPostById(app, createdPostId_02, testStatus);
   });
@@ -157,11 +158,11 @@ describe('Blogs API', () => {
     await deleteBlogById(app, createdBlogId);
 
     await getBlogById(app, createdBlogId, testStatus);
-    await getPostsListByBlogId(app, createdBlogId, undefined, testStatus);
+    await getPostListByBlogId(app, createdBlogId, undefined, testStatus);
     await getPostById(app, createdPostId_01, testStatus);
     await getPostById(app, createdPostId_02, testStatus);
-    await getCommentsListByPostId(app, createdPostId_01, undefined, testStatus);
-    await getCommentsListByPostId(app, createdPostId_02, undefined, testStatus);
+    await getCommentListByPostId(app, createdPostId_01, undefined, testStatus);
+    await getCommentListByPostId(app, createdPostId_02, undefined, testStatus);
     await getCommentById(app, createdCommentId_01, testStatus);
     await getCommentById(app, createdCommentId_02, testStatus);
     await getCommentById(app, createdCommentId_03, testStatus);
@@ -184,11 +185,11 @@ describe('Blogs API', () => {
     const createdBlogId: string = createdBlog.id;
     await Promise.all([createPostInBlog(app, createdBlogId), createPostInBlog(app, createdBlogId)]);
 
-    const getPostsListByBlogIdResponse: PaginatedPostsListOutputDTO = await getPostsListByBlogId(app, createdBlogId);
+    const getPostListByBlogIdResponse: PaginatedPostListOutputDTO = await getPostListByBlogId(app, createdBlogId);
 
-    expect(getPostsListByBlogIdResponse.items).toBeInstanceOf(Array);
-    expect(getPostsListByBlogIdResponse.items.length).toBe(2);
-    expect(getPostsListByBlogIdResponse.totalCount).toBe(2);
+    expect(getPostListByBlogIdResponse.items).toBeInstanceOf(Array);
+    expect(getPostListByBlogIdResponse.items.length).toBe(2);
+    expect(getPostListByBlogIdResponse.totalCount).toBe(2);
   });
 
   it('✅ 011 should return a list of posts for a blog by ID when valid pagination settings passed; GET /api/blogs/:blogId/posts', async () => {
@@ -205,14 +206,10 @@ describe('Blogs API', () => {
       createPostInBlog(app, createdBlogId),
     ]);
 
-    const getPostsListByBlogIdResponse: PaginatedPostsListOutputDTO = await getPostsListByBlogId(
-      app,
-      createdBlogId,
-      url
-    );
+    const getPostListByBlogIdResponse: PaginatedPostListOutputDTO = await getPostListByBlogId(app, createdBlogId, url);
 
-    expect(getPostsListByBlogIdResponse.items).toBeInstanceOf(Array);
-    expect(getPostsListByBlogIdResponse.items.length).toBe(5);
-    expect(getPostsListByBlogIdResponse.totalCount).toBe(6);
+    expect(getPostListByBlogIdResponse.items).toBeInstanceOf(Array);
+    expect(getPostListByBlogIdResponse.items.length).toBe(5);
+    expect(getPostListByBlogIdResponse.totalCount).toBe(6);
   });
 });

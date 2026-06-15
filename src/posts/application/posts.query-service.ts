@@ -1,7 +1,7 @@
-import { GetPostsListQueryInputDTO } from '../routes/input-dto/get-posts-list-query.input-dto';
+import { GetPostListQueryInputDTO } from '../routes/input-dto/get-post-list-query.input-dto';
 import { postsQueryRepository } from '../repositories/posts.query-repository';
-import { mapToPaginatedPostsListOutputDTO } from '../repositories/mappers/map-to-paginated-posts-list-output-dto.util';
-import { PaginatedPostsListOutputDTO } from '../routes/output-dto/paginated-posts-list.output-dto';
+import { mapToPaginatedPostListOutputDTO } from '../repositories/mappers/map-to-paginated-post-list-output-dto.util';
+import { PaginatedPostListOutputDTO } from '../routes/output-dto/paginated-post-list.output-dto';
 import { mapToPostOutputDTO } from '../repositories/mappers/map-to-post-output-dto.util';
 import { PostOutputDTO } from '../routes/output-dto/post.output-dto';
 import { ResultStatuses } from '../../core/types/result/result-statuses';
@@ -40,9 +40,9 @@ export const postsQueryService = {
 
   /*Метод "findMany()" для поиска постов.*/
   async findMany(
-    queryDTO: GetPostsListQueryInputDTO,
+    queryDTO: GetPostListQueryInputDTO,
     blogId?: string
-  ): Promise<Result<{ paginatedPostsListOutput: PaginatedPostsListOutputDTO } | null>> {
+  ): Promise<Result<{ paginatedPostListOutput: PaginatedPostListOutputDTO } | null>> {
     /*Если был указан ID блога, то проверяем существует ли он.*/
     if (blogId) {
       /*Просим query-сервис "blogsQueryService" найти блог по ID.*/
@@ -58,7 +58,7 @@ export const postsQueryService = {
     );
 
     /*Преобразовываем посты из БД в подготовленные для пагинации посты.*/
-    const paginatedPostsListOutput: PaginatedPostsListOutputDTO = mapToPaginatedPostsListOutputDTO(items, {
+    const paginatedPostListOutput: PaginatedPostListOutputDTO = mapToPaginatedPostListOutputDTO(items, {
       pageNumber: queryDTO.pageNumber,
       pageSize: queryDTO.pageSize,
       totalCount,
@@ -67,7 +67,7 @@ export const postsQueryService = {
     /*Возвращаем ResultObject c преобразованными для пагинации постами.*/
     return {
       status: ResultStatuses.Ok,
-      data: { paginatedPostsListOutput },
+      data: { paginatedPostListOutput },
       extensions: [],
     };
   },

@@ -1,16 +1,16 @@
 import 'dotenv/config';
-import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto';
-import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
+import { getCreateUserInputDTO } from '../../utils/users/get-create-user-input-dto.test-util';
+import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests.test-util';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
 import { nodemailerAdapter } from '../../../src/auth/adapters/nodemailer.adapter';
 import { authService } from '../../../src/auth/application/auth.service';
 import { ResultStatuses } from '../../../src/core/types/result/result-statuses';
-import { PaginatedUsersListOutputDTO } from '../../../src/users/routes/output-dto/paginated-users-list.output-dto';
-import { getUsersList } from '../../utils/users/get-users-list';
+import { PaginatedUserListOutputDTO } from '../../../src/users/routes/output-dto/paginated-user-list.output-dto';
+import { getUserList } from '../../utils/users/get-user-list.test-util';
 import { emailExamples } from '../../../src/auth/email/email-examples';
 import { usersRepository } from '../../../src/users/repositories/users.repository';
 import { UserDBType } from '../../../src/users/repositories/types/user-db.type';
-import { confirmUserByCode } from '../../utils/auth/confirm-user-by-code';
+import { confirmUserByCode } from '../../utils/auth/confirm-user-by-code.test-util';
 import { Result } from '../../../src/core/types/result/result.type';
 import { createMockEmailAdapter } from '../../test-doubles/mocks';
 import {
@@ -35,7 +35,7 @@ describe('Auth', () => {
       mockEmailAdapter
     );
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
     expect(registerUserResult.status).toBe(ResultStatuses.Created);
     expect(typeof registerUserResult.data.createdUserId).toBe('string');
     expect(registerUserResult.extensions).toBeInstanceOf(Array);
@@ -51,11 +51,11 @@ describe('Auth', () => {
       emailExamples.completeRegistrationEmail
     );
 
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(1);
-    expect(getUsersListResponse.totalCount).toBe(1);
-    expect(getUsersListResponse.items[0].login).toEqual(createUserData.login);
-    expect(getUsersListResponse.items[0].email).toEqual(createUserData.email);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(1);
+    expect(getUserListResponse.totalCount).toBe(1);
+    expect(getUserListResponse.items[0].login).toEqual(createUserData.login);
+    expect(getUserListResponse.items[0].email).toEqual(createUserData.email);
 
     /*Приводим шпионов в изначальное состояния для использования их в других тестах.*/
     usersServiceCreateSpy.mockRestore();

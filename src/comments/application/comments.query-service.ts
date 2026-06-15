@@ -3,9 +3,9 @@ import { CommentOutputDTO } from '../routes/output-dto/comment.output-dto';
 import { commentsQueryRepository } from '../repositories/comments.query-repository';
 import { ResultStatuses } from '../../core/types/result/result-statuses';
 import { mapToCommentOutputDTO } from '../repositories/mappers/map-to-comment-output-dto.util';
-import { GetCommentsListInPostQueryInputDTO } from '../routes/input-dto/get-comments-list-in-post-query.input-dto';
-import { PaginatedCommentsListOutputDTO } from '../routes/output-dto/paginated-comments-list.output-dto';
-import { mapToPaginatedCommentsListOutputDTO } from '../repositories/mappers/map-to-paginated-comments-list-output-dto.util';
+import { GetCommentListInPostQueryInputDTO } from '../routes/input-dto/get-comment-list-in-post-query.input-dto';
+import { PaginatedCommentListOutputDTO } from '../routes/output-dto/paginated-comment-list.output-dto';
+import { mapToPaginatedCommentListOutputDTO } from '../repositories/mappers/map-to-paginated-comment-list-output-dto.util';
 import { PostOutputDTO } from '../../posts/routes/output-dto/post.output-dto';
 import { postsQueryService } from '../../posts/application/posts.query-service';
 import { CommentDBType } from '../repositories/types/comment-db.type';
@@ -42,8 +42,8 @@ export const commentsQueryService = {
   /*Метод "findManyByPostId()" для поиска комментариев в посте по ID.*/
   async findManyByPostId(
     postId: string,
-    queryDTO: GetCommentsListInPostQueryInputDTO
-  ): Promise<Result<{ paginatedCommentsListOutput: PaginatedCommentsListOutputDTO } | null>> {
+    queryDTO: GetCommentListInPostQueryInputDTO
+  ): Promise<Result<{ paginatedCommentListOutput: PaginatedCommentListOutputDTO } | null>> {
     /*Просим query-сервис "postsQueryService" найти пост по ID.*/
     const postResult: Result<{ postOutput: PostOutputDTO } | null> = await postsQueryService.findById(postId);
     /*Если пост не был найден, то возвращаем ResultObject с информацией об этом.*/
@@ -55,7 +55,7 @@ export const commentsQueryService = {
       await commentsQueryRepository.findManyByPostId(postId, queryDTO);
 
     /*Преобразовываем комментарии из БД в подготовленные для пагинации комментарии.*/
-    const paginatedCommentsListOutput: PaginatedCommentsListOutputDTO = mapToPaginatedCommentsListOutputDTO(items, {
+    const paginatedCommentListOutput: PaginatedCommentListOutputDTO = mapToPaginatedCommentListOutputDTO(items, {
       pageNumber: queryDTO.pageNumber,
       pageSize: queryDTO.pageSize,
       totalCount,
@@ -64,7 +64,7 @@ export const commentsQueryService = {
     /*Возвращаем ResultObject c преобразованными для пагинации комментариями.*/
     return {
       status: ResultStatuses.Ok,
-      data: { paginatedCommentsListOutput },
+      data: { paginatedCommentListOutput },
       extensions: [],
     };
   },

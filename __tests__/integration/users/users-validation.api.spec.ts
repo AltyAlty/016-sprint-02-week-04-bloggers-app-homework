@@ -1,13 +1,13 @@
 import 'dotenv/config';
 import { SETTINGS } from '../../../src/core/settings/settings';
 import { HttpStatuses } from '../../../src/core/types/http-statuses';
-import { createUser } from '../../utils/users/create-user';
+import { createUser } from '../../utils/users/create-user.test-util';
 import { CreateUserInputDTO } from '../../../src/users/routes/input-dto/create-user.input-dto';
 import { UserOutputDTO } from '../../../src/users/routes/output-dto/user.output-dto';
-import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests';
-import { PaginatedUsersListOutputDTO } from '../../../src/users/routes/output-dto/paginated-users-list.output-dto';
-import { getUsersList } from '../../utils/users/get-users-list';
-import { deleteUserById } from '../../utils/users/delete-user-by-id';
+import { doBeforeTests, doBeforeTestsWithMongoMemoryServer } from '../../utils/common/do-before-tests.test-util';
+import { PaginatedUserListOutputDTO } from '../../../src/users/routes/output-dto/paginated-user-list.output-dto';
+import { getUserList } from '../../utils/users/get-user-list.test-util';
+import { deleteUserById } from '../../utils/users/delete-user-by-id.test-util';
 import {
   invalidUserEmails,
   invalidUserIds,
@@ -16,7 +16,7 @@ import {
   invalidUsersPaginationSettings,
   validUserData,
   validUsersPaginationSettings,
-} from '../../test-data/test-data';
+} from '../../test-data/users.test-data';
 
 describe('Users API validation', () => {
   // const app = doBeforeTests();
@@ -25,12 +25,12 @@ describe('Users API validation', () => {
   it('❌ 001 should not return a list of users without proper basic authorization; GET /api/users', async () => {
     await Promise.all([createUser(app), createUser(app)]);
 
-    await getUsersList(app, undefined, HttpStatuses.Unauthorized_401, 'token');
+    await getUserList(app, undefined, HttpStatuses.Unauthorized_401, 'token');
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(2);
-    expect(getUsersListResponse.totalCount).toBe(2);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(2);
+    expect(getUserListResponse.totalCount).toBe(2);
   });
 
   it('❌ 002 should not return a list of users when invalid pagination settings passed; GET /api/users', async () => {
@@ -51,39 +51,39 @@ describe('Users API validation', () => {
 
     const testStatus: HttpStatuses = HttpStatuses.BadRequest_400;
 
-    const getUsersListResponse_01: any = await getUsersList(app, invalidUrl_01, testStatus);
-    const getUsersListResponse_02: any = await getUsersList(app, invalidUrl_02, testStatus);
-    const getUsersListResponse_03: any = await getUsersList(app, invalidUrl_03, testStatus);
-    const getUsersListResponse_04: any = await getUsersList(app, invalidUrl_04, testStatus);
+    const getUserListResponse_01: any = await getUserList(app, invalidUrl_01, testStatus);
+    const getUserListResponse_02: any = await getUserList(app, invalidUrl_02, testStatus);
+    const getUserListResponse_03: any = await getUserList(app, invalidUrl_03, testStatus);
+    const getUserListResponse_04: any = await getUserList(app, invalidUrl_04, testStatus);
 
-    expect(getUsersListResponse_01.errorsMessages[0].field).toBe('pageSize');
+    expect(getUserListResponse_01.errorsMessages[0].field).toBe('pageSize');
 
-    expect(getUsersListResponse_01.errorsMessages[0].message).toBe(
+    expect(getUserListResponse_01.errorsMessages[0].message).toBe(
       'Field "pageSize" must be between 1 and 100 characters'
     );
 
-    expect(getUsersListResponse_02.errorsMessages[0].field).toBe('pageNumber');
-    expect(getUsersListResponse_02.errorsMessages[0].message).toBe('Field "pageNumber" must be a positive integer');
-    expect(getUsersListResponse_03.errorsMessages[0].field).toBe('sortDirection');
-    expect(getUsersListResponse_03.errorsMessages[0].message).toBe('Field "sortDirection" must be: asc, desc');
-    expect(getUsersListResponse_04.errorsMessages[0].field).toBe('sortBy');
-    expect(getUsersListResponse_04.errorsMessages[0].message).toBe('Field "sortBy" must be: createdAt, login, email');
-    const getUsersListResponse_05: PaginatedUsersListOutputDTO = await getUsersList(app, validUrl);
-    expect(getUsersListResponse_05.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse_05.items.length).toBe(3);
-    expect(getUsersListResponse_05.totalCount).toBe(3);
-    expect(getUsersListResponse_05.items[0].login).toBe(validUserData.data_06.login);
-    expect(getUsersListResponse_05.items[1].login).toBe(validUserData.data_04.login);
-    expect(getUsersListResponse_05.items[2].login).toBe(validUserData.data_03.login);
+    expect(getUserListResponse_02.errorsMessages[0].field).toBe('pageNumber');
+    expect(getUserListResponse_02.errorsMessages[0].message).toBe('Field "pageNumber" must be a positive integer');
+    expect(getUserListResponse_03.errorsMessages[0].field).toBe('sortDirection');
+    expect(getUserListResponse_03.errorsMessages[0].message).toBe('Field "sortDirection" must be: asc, desc');
+    expect(getUserListResponse_04.errorsMessages[0].field).toBe('sortBy');
+    expect(getUserListResponse_04.errorsMessages[0].message).toBe('Field "sortBy" must be: createdAt, login, email');
+    const getUserListResponse_05: PaginatedUserListOutputDTO = await getUserList(app, validUrl);
+    expect(getUserListResponse_05.items).toBeInstanceOf(Array);
+    expect(getUserListResponse_05.items.length).toBe(3);
+    expect(getUserListResponse_05.totalCount).toBe(3);
+    expect(getUserListResponse_05.items[0].login).toBe(validUserData.data_06.login);
+    expect(getUserListResponse_05.items[1].login).toBe(validUserData.data_04.login);
+    expect(getUserListResponse_05.items[2].login).toBe(validUserData.data_03.login);
   });
 
   it('❌ 003 should not create a user without proper basic authorization; POST /api/users', async () => {
     await createUser(app, undefined, HttpStatuses.Unauthorized_401, 'token');
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(0);
-    expect(getUsersListResponse.totalCount).toBe(0);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(0);
+    expect(getUserListResponse.totalCount).toBe(0);
   });
 
   it('❌ 004 should not create a user when an invalid body passed; POST /api/users', async () => {
@@ -138,10 +138,10 @@ describe('Users API validation', () => {
     const createUserResponse_16: any = await createUser(app, { email: invalidUserEmails.email_04 }, testStatus);
     const createUserResponse_17: any = await createUser(app, { email: invalidUserEmails.email_05 }, testStatus);
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(0);
-    expect(getUsersListResponse.totalCount).toBe(0);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(0);
+    expect(getUserListResponse.totalCount).toBe(0);
     expect(createUserResponse_01.errorsMessages[0].field).toBe('login');
     expect(createUserResponse_01.errorsMessages[0].message).toBe('Field "login" must not be empty');
     expect(createUserResponse_02.errorsMessages[0].field).toBe('login');
@@ -209,11 +209,11 @@ describe('Users API validation', () => {
     const createUserResponse_01: any = await createUser(app, invalidCreateUserData_01, testStatus);
     const createUserResponse_02: any = await createUser(app, invalidCreateUserData_02, testStatus);
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(1);
-    expect(getUsersListResponse.totalCount).toBe(1);
-    expect(getUsersListResponse.items[0]).toEqual(createdUser);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(1);
+    expect(getUserListResponse.totalCount).toBe(1);
+    expect(getUserListResponse.items[0]).toEqual(createdUser);
     expect(createUserResponse_01.errorsMessages[0].field).toBe('login');
     expect(createUserResponse_01.errorsMessages[0].message).toBe('Field "login" must be unique');
     expect(createUserResponse_02.errorsMessages[0].field).toBe('email');
@@ -226,11 +226,11 @@ describe('Users API validation', () => {
 
     await deleteUserById(app, createdUserId, HttpStatuses.Unauthorized_401, 'token');
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(1);
-    expect(getUsersListResponse.totalCount).toBe(1);
-    expect(getUsersListResponse.items[0]).toEqual(createdUser);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(1);
+    expect(getUserListResponse.totalCount).toBe(1);
+    expect(getUserListResponse.items[0]).toEqual(createdUser);
   });
 
   it('❌ 007 should not delete a user by invalid ID; DELETE /api/users/:id', async () => {
@@ -241,11 +241,11 @@ describe('Users API validation', () => {
     const deleteUserByIdResponse_02: any = await deleteUserById(app, invalidUserIds.id_02, testStatus);
     const deleteUserByIdResponse_03: any = await deleteUserById(app, invalidUserIds.id_03, testStatus);
 
-    const getUsersListResponse: PaginatedUsersListOutputDTO = await getUsersList(app);
-    expect(getUsersListResponse.items).toBeInstanceOf(Array);
-    expect(getUsersListResponse.items.length).toBe(1);
-    expect(getUsersListResponse.totalCount).toBe(1);
-    expect(getUsersListResponse.items[0]).toEqual(createdUser);
+    const getUserListResponse: PaginatedUserListOutputDTO = await getUserList(app);
+    expect(getUserListResponse.items).toBeInstanceOf(Array);
+    expect(getUserListResponse.items.length).toBe(1);
+    expect(getUserListResponse.totalCount).toBe(1);
+    expect(getUserListResponse.items[0]).toEqual(createdUser);
     expect(deleteUserByIdResponse_01.errorsMessages[0].field).toBe('id');
     expect(deleteUserByIdResponse_01.errorsMessages[0].message).toBe('Field "id" must be an ObjectId');
     expect(deleteUserByIdResponse_02.errorsMessages[0].field).toBe('id');

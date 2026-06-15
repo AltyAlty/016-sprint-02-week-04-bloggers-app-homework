@@ -3,7 +3,7 @@ import { paginationValidationMiddleware } from '../../core/middlewares/validatio
 import { inputValidationResultMiddleware } from '../../core/middlewares/validation/input-validation-result.middleware';
 import { basicAuthGuardMiddleware } from '../../auth/middlewares/guard-middlewares/basic-auth.guard-middleware';
 import { idValidation } from '../../core/middlewares/validation/params-id-validation.middlewares';
-import { getUsersListHandler } from './handlers/get-users-list.handler';
+import { getUserListHandler } from './handlers/get-user-list.handler';
 import { UserSortFieldInputDTO } from './input-dto/user-sort-field.input-dto';
 import { createUserHandler } from './handlers/create-user.handler';
 import { deleteUserByIdHandler } from './handlers/delete-user-by-id.handler';
@@ -22,7 +22,7 @@ usersRouter
     SETTINGS.GET_USERS_LIST_PATH,
     paginationValidationMiddleware(UserSortFieldInputDTO),
     inputValidationResultMiddleware,
-    getUsersListHandler
+    getUserListHandler
   )
   /*002. POST-запрос по добавлению пользователя.*/
   .post(SETTINGS.CREATE_USER_PATH, userCreateInputValidation, inputValidationResultMiddleware, createUserHandler)

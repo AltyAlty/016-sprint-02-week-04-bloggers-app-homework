@@ -1,7 +1,7 @@
-import { GetUsersListQueryInputDTO } from '../routes/input-dto/get-users-list-query.input-dto';
+import { GetUserListQueryInputDTO } from '../routes/input-dto/get-user-list-query.input-dto';
 import { usersQueryRepository } from '../repositories/users.query-repository';
-import { mapToPaginatedUsersListOutputDTO } from '../repositories/mappers/map-to-paginated-users-list-output-dto.util';
-import { PaginatedUsersListOutputDTO } from '../routes/output-dto/paginated-users-list.output-dto';
+import { mapToPaginatedUserListOutputDTO } from '../repositories/mappers/map-to-paginated-user-list-output-dto.util';
+import { PaginatedUserListOutputDTO } from '../routes/output-dto/paginated-user-list.output-dto';
 import { mapToUserOutputDTO } from '../repositories/mappers/map-to-user-output-dto.util';
 import { UserOutputDTO } from '../routes/output-dto/user.output-dto';
 import { Result } from '../../core/types/result/result.type';
@@ -38,14 +38,14 @@ export const usersQueryService = {
 
   /*Метод "findMany()" для поиска пользователей.*/
   async findMany(
-    queryDTO: GetUsersListQueryInputDTO
-  ): Promise<Result<{ paginatedUsersListOutput: PaginatedUsersListOutputDTO }>> {
+    queryDTO: GetUserListQueryInputDTO
+  ): Promise<Result<{ paginatedUserListOutput: PaginatedUserListOutputDTO }>> {
     /*Просим query-репозиторий "usersQueryRepository" найти пользователей в БД.*/
     const { items, totalCount }: { items: UserDBType[]; totalCount: number } =
       await usersQueryRepository.findMany(queryDTO);
 
     /*Преобразовываем пользователей из БД в подготовленных для пагинации пользователей.*/
-    const paginatedUsersListOutput: PaginatedUsersListOutputDTO = mapToPaginatedUsersListOutputDTO(items, {
+    const paginatedUserListOutput: PaginatedUserListOutputDTO = mapToPaginatedUserListOutputDTO(items, {
       pageNumber: queryDTO.pageNumber,
       pageSize: queryDTO.pageSize,
       totalCount,
@@ -54,7 +54,7 @@ export const usersQueryService = {
     /*Возвращаем ResultObject c преобразованными пользователями.*/
     return {
       status: ResultStatuses.Ok,
-      data: { paginatedUsersListOutput },
+      data: { paginatedUserListOutput },
       extensions: [],
     };
   },

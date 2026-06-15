@@ -1,4 +1,4 @@
-import { GetBlogsListQueryInputDTO } from '../routes/input-dto/get-blogs-list-query.input-dto';
+import { GetBlogListQueryInputDTO } from '../routes/input-dto/get-blog-list-query.input-dto';
 import { Filter, ObjectId } from 'mongodb';
 import { BlogType } from '../application/types/blog.type';
 import { db } from '../../db/mongodb/mongo.db';
@@ -19,7 +19,7 @@ export const blogsQueryRepository = {
   },
 
   /*Метод "findMany()" для поиска блогов в БД.*/
-  async findMany(queryDTO: GetBlogsListQueryInputDTO): Promise<{ items: BlogDBType[]; totalCount: number }> {
+  async findMany(queryDTO: GetBlogListQueryInputDTO): Promise<{ items: BlogDBType[]; totalCount: number }> {
     /*Создаем переменные на основе параметра "queryDTO" при помощи деструктуризации.*/
     const {
       pageNumber,

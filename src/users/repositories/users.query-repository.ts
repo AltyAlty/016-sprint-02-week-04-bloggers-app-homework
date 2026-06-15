@@ -1,7 +1,7 @@
 import { Filter, ObjectId } from 'mongodb';
 import { UserType } from '../application/types/user.type';
 import { db } from '../../db/mongodb/mongo.db';
-import { GetUsersListQueryInputDTO } from '../routes/input-dto/get-users-list-query.input-dto';
+import { GetUserListQueryInputDTO } from '../routes/input-dto/get-user-list-query.input-dto';
 import { SortDirection } from '../../core/types/pagination/sort-direction';
 import { UserSortFieldInputDTO } from '../routes/input-dto/user-sort-field.input-dto';
 import { UserDBType } from './types/user-db.type';
@@ -19,7 +19,7 @@ export const usersQueryRepository = {
   },
 
   /*Метод "findMany()" для поиска пользователей в БД.*/
-  async findMany(queryDTO: GetUsersListQueryInputDTO): Promise<{ items: UserDBType[]; totalCount: number }> {
+  async findMany(queryDTO: GetUserListQueryInputDTO): Promise<{ items: UserDBType[]; totalCount: number }> {
     /*Создаем переменные на основе параметра "queryDTO" при помощи деструктуризации.*/
     const {
       pageNumber,
